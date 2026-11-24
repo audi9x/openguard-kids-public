@@ -81,3 +81,13 @@ Deno.test('signed policies bind exact bytes, child, version, expiry and verified
   assert.equal(payload.actor_name, 'Phụ huynh kiểm thử');
   assert.equal(Date.parse(payload.expires_at) - Date.parse(payload.issued_at), 7 * 86400_000);
 });
+
+Deno.test('activity ingestion accepts domain counts and rejects new website duration events', () => {
+  const event = { ts: new Date().toISOString(), device_id: crypto.randomUUID(), child_id: crypto.randomUUID(), type: 'domain_query', subject: 'youtube.com', duration_sec: 0, policy_id: null };
+  assert.equal(validateEvents([event])[0].type, 'domain_query');
+  assert.throws(() => validateEvents([{ ...event, type: 'website_usage', duration_sec: 15 }]));
+  assert.equal(validateEvents([{ ...event, type: 'app_stop', subject: 'chrome.exe' }])[0].type, 'app_stop');
+  for (const subject of ['https://youtube.com/watch?v=private', 'www.youtube.com']) assert.throws(() => validateEvents([{ ...event, subject }]));
+  assert.throws(() => validateEvents([{ ...event, tab_title: 'private' }]));
+  assert.throws(() => validateEvents([{ ...event, duration_sec: 0.5 }]));
+});

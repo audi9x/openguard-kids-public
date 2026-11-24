@@ -61,12 +61,14 @@ async function test(name, action) {
   }
 }
 
-async function commandSubscription(device) {
+async function commandSubscription(device, policyScope = {}) {
   const url = new URL('/realtime/v1/websocket', supabaseURL);
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   url.searchParams.set('apikey', anonKey);
   url.searchParams.set('vsn', '1.0.0');
   const topic = 'realtime:ogk-device-' + device.device_id;
+  const policyTopic = policyScope.childId && 'realtime:ogk-policy-' + policyScope.childId;
+  const foreignTopic = policyScope.foreignChildId && 'realtime:ogk-policy-' + policyScope.foreignChildId;
   const socket = new WebSocket(url);
   const messages = [];
   const waiters = new Set();
@@ -82,7 +84,8 @@ async function commandSubscription(device) {
       rejectWaiters(new Error('Realtime returned an invalid protocol message'));
       return;
     }
-    if (message.event === 'phx_error' || message.event === 'phx_close' || message.payload?.status === 'error') {
+    if ((message.event === 'phx_error' || message.event === 'phx_close' || message.payload?.status === 'error')
+        && message.topic !== foreignTopic) {
       rejectWaiters(new Error('Realtime subscription was rejected or closed'));
       return;
     }
@@ -126,11 +129,28 @@ async function commandSubscription(device) {
     const joined = await waitFor(message => message.event === 'phx_reply' && message.ref === '1', 'channel join');
     assert.equal(joined.payload.status, 'ok');
     await waitFor(message => message.event === 'system' && message.payload?.extension === 'postgres_changes' && message.payload?.status === 'ok', 'Postgres subscription acknowledgment');
+    async function joinPolicyTopic(joinTopic, ref, status) {
+      socket.send(JSON.stringify({
+        topic: joinTopic, event: 'phx_join', ref, join_ref: ref,
+        payload: { access_token: device.access_token, config: {
+          broadcast: { ack: false, self: false }, presence: { enabled: false }, private: true, postgres_changes: [],
+        } },
+      }));
+      const reply = await waitFor(message => message.event === 'phx_reply' && message.ref === ref, 'policy channel join');
+      assert.equal(reply.payload.status, status);
+    }
+    if (policyTopic) await joinPolicyTopic(policyTopic, '2', 'ok');
+    if (foreignTopic) await joinPolicyTopic(foreignTopic, '3', 'error');
     return {
       async inserted(id) {
         const message = await waitFor(value => value.event === 'postgres_changes' && value.payload?.data?.record?.id === id, 'persisted command INSERT');
         assert.equal(message.payload.data.record.device_id, device.device_id);
         assert.equal(message.payload.data.type, 'INSERT');
+      },
+      async policyChanged(version) {
+        const change = await waitFor(message => message.topic === policyTopic && message.event === 'broadcast'
+          && message.payload?.event === 'policy_changed' && message.payload?.payload?.version === version, 'signed policy notification');
+        assert.deepEqual(change.payload.payload, { version });
       },
       close() { socket.close(); },
     };
@@ -267,6 +287,56 @@ try {
     const childAudit = (await call('/device/audit', { token: machine.access_token })).value;
     assert.deepEqual(childAudit, parentAudit);
     assert.ok(parentAudit.entries.some(entry => entry.actor === 'Parent a' && entry.ip));
+  });
+
+  await test('Website approval and revocation publish consecutive signed policies to the enrolled device', async () => {
+    const site = 'example.net';
+    const devicePolicy = async () => {
+      const envelope = (await call('/device/policy', { token: machine.access_token })).value;
+      const key = createPublicKey({
+        key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(machine.policy_public_key, 'base64')]),
+        type: 'spki', format: 'der',
+      });
+      assert.ok(verify(null, Buffer.from(envelope.payload), key, Buffer.from(envelope.signature, 'base64')));
+      return JSON.parse(envelope.payload);
+    };
+    const baseline = await devicePolicy();
+    const request = (await call('/device/requests', { method: 'POST', token: machine.access_token,
+      data: { id: randomUUID(), kind: 'website', website: site, note: 'Lab website approval regression' } })).value;
+    const decision = (await call('/requests/decide', { method: 'POST', browser: parentA,
+      data: { request_id: request.id, decision: 'approved' } })).value;
+    assert.equal(decision.request.status, 'approved');
+    const approved = await devicePolicy();
+    assert.equal(approved.version, baseline.version + 1);
+    assert.equal(approved.child_id, child.id);
+    assert.ok(approved.document.web.approvedDomains.includes(site));
+    const family = (await call('/family', { browser: parentA })).value;
+    const shown = family.policies.find(policy => policy.child_id === child.id);
+    assert.deepEqual(shown.document.web.approvedDomains, approved.document.web.approvedDomains);
+    const revoked = structuredClone(approved.document);
+    revoked.web.approvedDomains = revoked.web.approvedDomains.filter(domain => domain !== site);
+    await call('/policy', { method: 'POST', browser: parentA,
+      data: { child_id: child.id, expected_version: approved.version, document: revoked } });
+    const after = await devicePolicy();
+    assert.equal(after.version, approved.version + 1);
+    assert.ok(!after.document.web.approvedDomains.includes(site));
+  });
+
+  await test('Policy saves wake the enrolled device on its private Realtime topic', async () => {
+    const realtime = await commandSubscription(machine, { childId: child.id, foreignChildId: otherChild.id });
+    try {
+      const family = (await call('/family', { browser: parentA })).value;
+      const current = family.policies.find(policy => policy.child_id === child.id);
+      const document = structuredClone(current.document);
+      document.web.enabled = !document.web.enabled;
+      const saved = (await call('/policy', { method: 'POST', browser: parentA,
+        data: { child_id: child.id, expected_version: current.version, document } })).value;
+      await realtime.policyChanged(saved.policy.version);
+      const envelope = (await call('/device/policy', { token: machine.access_token })).value;
+      assert.deepEqual(envelope, saved.envelope);
+    } finally {
+      realtime.close();
+    }
   });
 
   await test('Deletion prevents stale event resurrection and waits for Agent cache purge', async () => {

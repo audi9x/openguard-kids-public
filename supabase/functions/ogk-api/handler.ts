@@ -151,7 +151,7 @@ export function validateEvents(input: unknown) {
     if (Object.keys(event).length !== 7 || Object.keys(event).some(key => !eventFields.includes(key))) throw new ApiError(400, 'invalid_event_fields', 'Sự kiện chỉ có bảy trường được phép.');
     if (!eventTypes.includes(String(event.type))) throw new ApiError(400, 'invalid_event_type', 'Loại sự kiện không hợp lệ.');
     const subject = string(event.subject, 'Subject', 1, 253);
-    const domain = ['domain_query', 'blocked_domain'].includes(String(event.type));
+    const domain = event.type === 'domain_query' || event.type === 'blocked_domain';
     if (domain && (hostname(subject) !== subject || getDomain(subject, { allowPrivateDomains: true }) !== subject)) throw new ApiError(400, 'invalid_event_subject', 'Chỉ ghi tên miền đăng ký, không ghi URL hoặc tên miền con.');
     if (!domain && /[\x00-\x1f\\/]|:\/\//.test(subject)) throw new ApiError(400, 'invalid_event_subject', 'Subject chỉ chứa tên ứng dụng hoặc loại thao tác, không kèm đường dẫn.');
     const timestamp = string(event.ts, 'Dấu thời gian', 10, 50);
@@ -457,6 +457,17 @@ async function handle(request: Request): Promise<{ value: unknown; status?: numb
   if (path.startsWith('/device/')) {
     const identity = await deviceIdentity(request, db, ['/device/heartbeat', '/device/purgeack'].includes(path));
     const device = identity.device;
+    if (path === '/device/runtime-status' && method === 'POST') {
+      const input = await body(request);
+      const dns = string(input.dns, 'Trạng thái DNS', 1, 30);
+      if (!['not_configured', 'configured', 'checking', 'forwarding', 'bypassed', 'unknown', 'active', 'suspended', 'error'].includes(dns)) throw new ApiError(400, 'invalid_dns_status', 'Trạng thái DNS không hợp lệ.');
+      const runtime_status = {
+        dns, website_tracking: booleans(input.website_tracking, 'Kết nối extension'),
+        browser_rules_version: input.browser_rules_version == null ? null : integer(input.browser_rules_version, 'Phiên bản Chrome', 0, 2147483647),
+      };
+      dbResult(await db.from('devices').update({ runtime_status, runtime_status_at: new Date().toISOString() }).eq('id', device.id).is('revoked_at', null));
+      return { value: { accepted: true, website_usage_supported: false } };
+    }
     if (path === '/device/policy' && method === 'GET') {
       const policy = await latestPolicy(db, device.child_id);
       if (!policy) throw new ApiError(404, 'not_found', 'Chưa có chính sách.');
