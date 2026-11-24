@@ -126,6 +126,11 @@ svg { display: block; flex: none; }
 .chrome-symbol { width: 25px; height: 25px; border-radius: 50%; background: conic-gradient(#e96652 0 33%,#efcf64 33% 66%,#75a776 66%); display: grid; place-items: center; }
 .chrome-symbol::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #6aabc7; border: 2px solid #fafbf2; }
 .app-mark-word { color: #5591b2; background: #eef6f9; border-color: #e2edf2; font-size: 21px; }
+.app-mark-edge { color: #007b9d; background: #e8f6fa; border-color: #d7edf3; }
+.app-mark-firefox { color: #af4f22; background: #fff1e8; border-color: #f6e3d5; }
+.app-mark-coccoc { color: #16844d; background: #e8f6ed; border-color: #dbeee1; }
+.app-mark-firefox, .app-mark-coccoc { font-size: .8rem; }
+.app-mark-game { color: #5b61a9; background: #eef0fb; border-color: #e4e7f7; }
 .app-mark-minecraft { color: #8c9f6b; background: #f1f5e8; border-color: #e8eddb; }
 .app-mark-youtube { color: #c58876; background: #fbf1e9; border-color: #f0e3d8; }
 .play-symbol { width: 20px; height: 15px; border-radius: 4px; background: #d59683; display: grid; place-items: center; }

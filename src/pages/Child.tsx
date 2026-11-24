@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { LiquidBadge, LiquidDialog, LiquidGauge, LiquidSegmented, LiquidTextArea } from '@liquefy-ui/react';
-import { AppWindow, ArrowRight, Bell, CheckCheck, ChevronRight, Clock3, Coffee, Globe2, Home, LockKeyhole, MessageCircle, Send, ShieldCheck } from 'lucide-react';
+import { AppWindow, ArrowRight, Bell, CheckCheck, ChevronRight, Clock3, Coffee, Globe2, LockKeyhole, MessageCircle, Send, ShieldCheck } from 'lucide-react';
 import { Button, EmptyState, Pager, Panel, useFeedback } from '../components/ui';
 import { fullDate, minutes, shortTime } from '../lib/format';
 import { useBreakActive } from '../lib/useBreakActive';
@@ -10,6 +10,8 @@ import { ChildDataProvider, useChildData as useDemo, useChildNavigate } from '..
 import type { RequestInput, RequestKind } from '../state/types';
 import ChildTransparencyDialog from './ChildTransparencyDialog';
 import BlockedWebsiteCombobox from '../child/BlockedWebsiteCombobox';
+import ChildFrame from '../child/ChildFrame';
+import { cloudConnection, remainingTime, dnsProtection } from '../child/presentation';
 import './child-pages.css';
 import './child-transparency.css';
 
@@ -17,24 +19,32 @@ const requestKinds = [{ value: 'time', label: 'Thời gian', icon: <Clock3 size=
 const mistakeReportNote = 'Báo chặn nhầm.';
 
 function ChildHome() {
-  const { state, agent, status: agentStatus } = useDemo();
+  const { state, agent, status: agentStatus, bridgeError, bridgeIssue, noticesState } = useDemo();
   const navigate = useChildNavigate();
   const [transparencyOpen, setTransparencyOpen] = useState(false);
-  const remaining = Math.max(0, state.device.dailyLimitMinutes - state.device.usedMinutes);
+  const time = remainingTime(agent ? agentStatus?.remaining_seconds : (state.device.dailyLimitMinutes - state.device.usedMinutes) * 60);
+  const remaining = time.minutes ?? 0;
   const latest = state.notifications[0];
   const onBreak = useBreakActive(state.device.breakUntil);
   const StatusIcon = state.device.locked ? LockKeyhole : onBreak ? Coffee : ShieldCheck;
-  const status = state.device.locked ? 'Máy đang khóa' : onBreak ? 'Đang trong giờ nghỉ' : state.device.paused ? 'Giới hạn đang tạm dừng' : 'Mọi thứ đang ổn';
-  const statusDescription = agent && !agentStatus?.management_active
-    ? 'Agent đang tạm dừng áp dụng quy tắc. Con có thể nhờ bố mẹ kiểm tra.'
+  const status = bridgeError ? bridgeIssue === 'policy' ? 'Chưa đọc được chính sách mới' : bridgeIssue === 'bridge' ? 'Giao diện chưa kết nối lại' : 'IPC chưa kết nối lại' : state.device.locked ? 'Máy đang khóa' : onBreak ? 'Đang trong giờ nghỉ' : state.device.paused ? 'Giới hạn đang tạm dừng' : agent ? 'Phiên đang hoạt động' : 'Mọi thứ đang ổn';
+  const statusDescription = bridgeError ? 'Đang hiển thị dữ liệu đã đọc gần nhất. Chưa xác minh trạng thái Service và Cloud hiện tại.' : agentStatus?.management_state === 'admin_paused'
+    ? 'Quản trị viên Windows đã dừng bảo vệ.'
+    : agentStatus?.management_state === 'tray_recovering'
+    ? 'Service đang khôi phục biểu tượng Tray. Quản lý ứng dụng và thời gian tạm ngừng.'
+    : agentStatus?.management_state === 'tray_unavailable'
+    ? 'Không khôi phục được biểu tượng Tray. Quản lý ứng dụng và thời gian đã tạm ngừng. Con hãy nhờ bố mẹ kiểm tra.'
+    : agentStatus?.management_state === 'session_worker_unavailable'
+    ? 'Service chưa đọc được thời gian của phiên trẻ. Con hãy nhờ bố mẹ kiểm tra.'
+    : agent && !agentStatus?.management_active
+    ? 'Agent đang tạm dừng quản lý ứng dụng và thời gian của phiên trẻ.'
     : state.device.locked ? 'Con có thể nhắn bố mẹ nếu cần hỗ trợ.' : onBreak && state.device.breakUntil ? `Nghỉ đến ${shortTime(state.device.breakUntil)} nhé.` : state.device.paused ? 'Bố mẹ đã tạm dừng giới hạn thời gian.' : 'Cùng sử dụng máy tính thật cân bằng nhé.';
-  const reading = remaining >= 60 ? `${Math.floor(remaining / 60)}g${remaining % 60 ? ` ${remaining % 60}p` : ''}` : `${remaining}`;
 
   return <div className="child-home">
     <div className="child-intro"><h1>Xin chào, {state.child.name}!</h1><p>Một chút học hỏi, một chút khám phá.</p></div>
-    <Panel glass className="child-time-panel"><LiquidGauge className="child-time-gauge" label="Thời gian sử dụng còn lại" value={remaining} max={state.device.dailyLimitMinutes} size={142} thickness={1.2} tint="#27896b" aria-valuetext={`Còn lại ${minutes(remaining)}`}><span className="child-gauge-reading"><strong>{reading}</strong><span>{remaining >= 60 ? 'thời gian còn lại' : 'phút còn lại'}</span></span></LiquidGauge><div className="child-time-summary"><p>Đã dùng <strong>{minutes(state.device.usedMinutes)}</strong><span> / {minutes(state.device.dailyLimitMinutes)}</span></p><button className="child-transparency-trigger" type="button" onClick={() => setTransparencyOpen(true)} aria-label="Hôm nay em đã dùng gì và quy tắc">Hôm nay & quy tắc<ChevronRight size={13} /></button></div></Panel>
-    <div className={`child-device-state ${state.device.locked ? 'child-device-state--locked' : ''}`}><span><StatusIcon size={19} /></span><div><strong>{status}</strong><p>{statusDescription}</p></div></div>
-    {latest ? <Link className="child-latest-note" to={agent ? "/child/notifications?agent=1" : "/child/notifications"}><Bell size={17} /><span><small>Thông báo gần nhất</small><strong>{latest.title}</strong></span><ChevronRight size={16} /></Link> : <div className="child-latest-note child-latest-note--empty"><Bell size={17} /><span><small>Chưa có thông báo mới</small><strong>Con cứ yên tâm khám phá nhé.</strong></span></div>}
+    <Panel glass className="child-time-panel"><LiquidGauge className="child-time-gauge" label="Thời gian sử dụng còn lại" value={remaining} max={Math.max(1, state.device.dailyLimitMinutes)} size={142} thickness={1.2} tint="#27896b" aria-valuetext={time.minutes === null ? time.label : `Còn lại ${time.label}`}><span className="child-gauge-reading"><strong aria-label={time.label}>{time.minutes === null ? '—' : time.hours ? <><span>{time.hours} giờ</span>{time.remainder > 0 && <span>{time.remainder} phút</span>}</> : <span>{time.remainder} phút</span>}</strong><span>{time.minutes === null ? 'Chưa có dữ liệu' : 'thời gian còn lại'}</span></span></LiquidGauge><div className="child-time-summary"><p>Đã dùng <strong>{minutes(state.device.usedMinutes)}</strong><span> / {minutes(state.device.dailyLimitMinutes)}</span></p><button className="child-transparency-trigger" type="button" onClick={() => setTransparencyOpen(true)} aria-label="Hôm nay em đã dùng gì và quy tắc">Hôm nay & quy tắc<ChevronRight size={13} /></button></div></Panel>
+    <div className={`child-device-state ${state.device.locked ? 'child-device-state--locked' : ''}`}><span><StatusIcon size={19} /></span><div><strong>{status}</strong><p>{statusDescription}</p>{agent && <p className="child-dns-status">{bridgeError ? 'DNS chưa xác minh: IPC chưa kết nối.' : dnsProtection(agentStatus?.dns)}</p>}</div></div>
+    {latest ? <Link className="child-latest-note" to={agent ? "/child/notifications?agent=1" : "/child/notifications"}><Bell size={17} /><span><small>Thông báo gần nhất</small><strong>{latest.title}</strong></span><ChevronRight size={16} /></Link> : <div className="child-latest-note child-latest-note--empty"><Bell size={17} /><span><small>{agent && noticesState !== 'ready' ? noticesState === 'unavailable' ? 'Chưa đọc được thông báo' : 'Đang tải thông báo' : 'Chưa có thông báo mới'}</small><strong>Con cứ yên tâm khám phá nhé.</strong></span></div>}
     <Button className="child-main-action" tone="primary" icon={<MessageCircle size={17} />} iconAfter={<ArrowRight size={16} />} onClick={() => navigate('/child/requests')}>Gửi yêu cầu cho bố mẹ</Button>
     {transparencyOpen && <ChildTransparencyDialog onClose={() => setTransparencyOpen(false)} />}
   </div>;
@@ -154,33 +164,14 @@ function ChildNotifications() {
 }
 
 function ChildContent() {
-  const { state, agent, status } = useDemo();
+  const { state, agent, status, bridgeError, bridgeIssue, openStatus } = useDemo();
   const { pathname } = useLocation();
   const active = pathname === '/child/requests' ? 'requests' : pathname === '/child/notifications' ? 'notifications' : 'home';
   const unread = state.notifications.filter(notice => !notice.read).length;
-  const tabs = [{ id: 'home', label: 'Trang chính', to: '/child', Icon: Home }, { id: 'requests', label: 'Yêu cầu', to: '/child/requests', Icon: MessageCircle }, { id: 'notifications', label: 'Thông báo', to: '/child/notifications', Icon: Bell }];
-  return <main className="child-experience">
-    <div className={`child-companion${active === 'notifications' ? ' child-companion--notifications' : ''}`}>
-      <header className="child-companion-header">
-        <Link className="child-brand" to={agent ? "/child?agent=1" : "/child"}>
-          <span><ShieldCheck size={22} /></span>
-          <strong>OpenGuard Kids<small>Người bạn đồng hành</small></strong>
-        </Link>
-        <span className={`child-connection ${state.device.online ? '' : 'child-connection--offline'}`}>
-          <i />{agent ? (state.device.online ? 'Đã đồng bộ' : 'Ngoại tuyến') : 'Bản demo'}
-        </span>
-      </header>
-      <nav className="child-tabs" aria-label="Điều hướng dành cho con">
-        {tabs.map(({ id, label, to, Icon }) => <NavLink key={id} to={agent ? to + "?agent=1" : to} end>
-          <Icon size={15} /><span>{label}</span>
-          {id === 'notifications' && unread > 0 && <span className="child-tab-count" aria-label={`${unread} chưa đọc`}>{unread}</span>}
-        </NavLink>)}
-      </nav>
-      <div className="child-route-content" key={active}>
+  return <ChildFrame agent={agent} active={active} unread={unread} onStatus={openStatus}
+    connection={agent ? bridgeError ? bridgeIssue === 'policy' ? 'Chưa có chính sách' : bridgeIssue === 'bridge' ? 'Bridge chưa kết nối' : 'IPC chưa kết nối' : cloudConnection(status) : 'Bản demo'}>
         {active === 'home' ? <ChildHome /> : active === 'requests' ? <ChildRequestForm key={agent ? `${status?.child_id}:${status?.device_id}` : 'demo'} /> : <ChildNotifications />}
-      </div>
-    </div>
-  </main>;
+  </ChildFrame>;
 }
 
 export default function Child() {

@@ -7,6 +7,8 @@ export interface DeviceRecord {
   id: string; child_id: string; name: string; last_seen: string | null; online: boolean;
   used_seconds: number; effective_limit_seconds: number | null; policy_version: number;
   desired_locked: boolean; locked: boolean; purge_generation: number; purge_acked_generation: number;
+  runtime_status?: { dns?: string };
+  runtime_status_at?: string | null;
 }
 export interface PolicyDocument {
   timezone: string; warningsMinutes: number[]; graceSeconds: number;
@@ -40,7 +42,7 @@ export interface Report {
   child_id: string; period: 'today' | 'week' | 'month'; total_seconds: number; blocked_count: number;
   chart: { label: string; seconds: number }[];
   apps: { name: string; seconds: number }[];
-  domains: { hostname: string; queries: number; blocked: number }[];
+  domains: { hostname: string; queries: number; blocked: number; seconds?: number | null }[];
   events: ActivityEvent[];
 }
 export interface AuditRecord {

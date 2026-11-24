@@ -1,10 +1,10 @@
 {
-  "version": "0.1.0",
-  "status": "lab-tested",
+  "version": "0.1.8",
+  "status": "tested",
   "windows": "Windows 10/11 x64",
   "code_signing": "unsigned",
-  "url": "https://ihwddyjjivdeaztlhpvx.supabase.co/storage/v1/object/public/agent-releases/0.1.0/dc4ba5eca38d/OpenGuardKids-Setup.exe?download=OpenGuardKids-Setup.exe",
-  "sha256": "dc4ba5eca38db9676d61b65565df3c34f9311647196b578a8026487d49b1c804",
-  "bytes": 16538415,
-  "validation_note": "Bản thử nghiệm đã cài/gỡ và kiểm tra Service, Cloud, cộng giờ, chặn ứng dụng trên máy lab. Chưa nghiệm thu đầy đủ khóa Windows, offline và giao diện trong phiên đăng nhập riêng của trẻ."
+  "url": "https://ihwddyjjivdeaztlhpvx.supabase.co/storage/v1/object/public/agent-releases/0.1.8/3d012119a489/OpenGuardKids-Setup.exe?download=OpenGuardKids-Setup.exe",
+  "sha256": "3d012119a489282eed234d33c97448bc61460f4e8fa72613dc590c2329cccafd",
+  "bytes": 16883930,
+  "validation_note": "Bản 0.1.8 dành cho kiểm thử Windows thực tế. Gói cài có lọc DNS toàn Windows và không cần Chrome Extension. Build, kiểm tra nội dung bộ cài và 250 kiểm thử cô lập đã đạt. Chưa xác minh chặn website đầu cuối trên Windows."
 }

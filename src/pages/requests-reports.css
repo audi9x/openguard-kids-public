@@ -113,3 +113,7 @@
   .request-decision-buttons { gap: 4px; }
   .request-decision-buttons .lq-button { padding-inline: 8px; font-size: 11px; }
 }
+
+.reports-tracking-note{font-size:11px;color:#64786c;margin:4px 0 10px}.reports-rule-note{display:block;font-size:10px;color:#64786c;margin:2px 0}.reports-app-copy{min-width:0}.reports-app-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(max-width:1000px){.reports-page .reports-body,.reports-main-grid{gap:10px}.reports-page .reports-apps-panel{padding-block:12px 10px}.reports-app-list{padding-top:6px;gap:7px}.reports-tracking-note{margin:3px 0 3px}.reports-app-track{margin-top:4px}}

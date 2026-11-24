@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDemo } from '../state/store';
 import { validateWebsiteImportBatch } from '../state/websiteImport';
+import { matchesAppSubject } from '../lib/activity';
 import type { DemoActions, DemoState, ReportPeriod } from '../state/types';
 import { ApiError, FamilyApi } from './api';
-import type { Account, AuditRecord, ChildRecord, DeviceRecord, Family, PolicyDocument, PolicyRecord, Report, Session } from './types';
+import type { Account, AuditRecord, ChildRecord, CommandRecord, DeviceRecord, Family, PolicyDocument, PolicyRecord, Report, Session } from './types';
 import { eventLabels } from './eventLabels';
 
 type Mode = 'demo' | 'live';
@@ -77,7 +78,9 @@ function makeView(family: Family, child: ChildRecord, device: DeviceRecord | nul
       locked: device?.locked ?? false, paused: false, breakUntil: null,
       usedMinutes: (device?.used_seconds ?? 0) / 60, dailyLimitMinutes: effectiveLimit,
     },
-    apps: document.apps.map(app => ({ ...app, usedMinutes: (usage.apps.find(entry => entry.name === app.name)?.seconds ?? 0) / 60 })),
+    apps: document.apps.map(app => ({ ...app,
+      usedMinutes: usage.apps.reduce((seconds, entry) => seconds + (matchesAppSubject(entry.name, app) ? entry.seconds : 0), 0) / 60,
+    })),
     webFilter: {
       enabled: document.web.enabled,
       rules: document.web.rules.map(rule => ({ ...rule, id: rule.id || rule.hostname })),
@@ -173,7 +176,12 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     api.onExpired = expire;
-    if (mode !== 'live') return;
+    // Installed Child authenticates through its SID-bound local Bridge. It
+    // does not have a Parent web session or an /api endpoint on that origin.
+    const localChild = ['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname)
+      && window.location.pathname.startsWith('/child')
+      && new URLSearchParams(window.location.search).get('agent') === '1';
+    if (mode !== 'live' || localChild) return;
     let active = true;
     const intent = sessionIntent.current;
     setStatus('loading');
@@ -296,10 +304,32 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
       try { idempotencyKey = sessionStorage.getItem(key) || ''; } catch { /* Use a fresh in-memory key. */ }
       if (!idempotencyKey) idempotencyKey = crypto.randomUUID();
       try { sessionStorage.setItem(key, idempotencyKey); } catch { /* Cookies still authenticate the request. */ }
-      await api.request('/commands', 'POST', { device_id: device.id, kind, ...(minutes ? { minutes } : {}), idempotency_key: idempotencyKey });
+      const { command: accepted } = await api.request<{ command: CommandRecord }>('/commands', 'POST', { device_id: device.id, kind, ...(minutes ? { minutes } : {}), idempotency_key: idempotencyKey });
       try { sessionStorage.removeItem(key); } catch { /* The server already accepted this command. */ }
+      const intent = sessionIntent.current;
       await refreshAfterMutation();
+      if (accepted?.id && current.current?.device?.id === device.id) {
+        void refreshWhenCommandSettles(accepted.id, device.id, intent);
+      }
     });
+  }
+  async function refreshWhenCommandSettles(commandId: string, deviceId: string, intent: number) {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const isCurrent = () => sessionIntent.current === intent && signedIn.current && current.current?.device?.id === deviceId;
+      if (!isCurrent()) return;
+      const existing = current.current?.family.commands?.find(record => record.id === commandId);
+      if (existing?.status === 'executed' || existing?.status === 'failed') return;
+      await new Promise(resolve => window.setTimeout(resolve, 1000));
+      if (!isCurrent()) return;
+      try {
+        const family = await api.request<Family>('/family');
+        const receipt = family.commands?.find(record => record.id === commandId && record.device_id === deviceId);
+        if ((receipt?.status === 'executed' || receipt?.status === 'failed') && isCurrent()) {
+          await refresh();
+          return;
+        }
+      } catch { return; /* The normal refresh interval still tracks the command. */ }
+    }
   }
   async function unsupported() { throw new Error('Thao tác này chưa được Agent hỗ trợ trong chế độ kết nối thật.'); }
   const actions: FamilyActions = {
@@ -389,12 +419,17 @@ export function useFamilyConnection() {
   return value;
 }
 
-export function useFamily(): { state: DemoState; actions: FamilyActions; mode: Mode; busy: boolean; connection: FamilyConnection | null } {
+export function useFamily() {
   const demo = useDemo();
   const connection = useContext(FamilyContext);
   if (connection?.mode === 'live') {
     if (!connection.loaded?.view) throw new Error('Family screens require a loaded child policy.');
-    return { state: connection.loaded.view, actions: connection.actions, mode: 'live', busy: connection.busy, connection };
+    const latestLockReceipt = connection.loaded.family.commands?.find(record =>
+      record.device_id === connection.loaded?.device?.id && record.status === 'executed'
+      && (record.kind === 'lock' || record.kind === 'unlock'),
+    );
+    return { state: connection.loaded.view, actions: connection.actions, mode: 'live' as const, busy: connection.busy, connection,
+      releaseLock: latestLockReceipt?.kind === 'lock' };
   }
-  return { ...demo, mode: 'demo', busy: false, connection };
+  return { ...demo, mode: 'demo' as const, busy: false, connection, releaseLock: demo.state.device.locked };
 }

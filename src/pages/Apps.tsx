@@ -1,3 +1,4 @@
+import { activityIdentity } from '../lib/activity';
 import { useState, type FormEvent } from 'react';
 import { LiquidDialog, LiquidSlider, LiquidSwitch, LiquidTextField } from '@liquefy-ui/react';
 import { CalendarDays, Clock3, LayoutGrid, Pencil, ShieldCheck } from 'lucide-react';
@@ -74,8 +75,8 @@ export default function Apps() {
     <Panel className="settings-list-panel apps-list-panel">
       <div className="settings-panel-heading"><div><h2>Ứng dụng trên thiết bị</h2><p>{state.apps.filter(app => app.allowed).length} / {state.apps.length} ứng dụng được phép sử dụng</p></div><span className="settings-count"><LayoutGrid size={16} />{state.apps.length}</span></div>
       {applications.length ? <div className="managed-apps-list">{applications.map(app => <article className="managed-app" key={app.id}>
-        <div className="managed-app-identity"><AppMark id={app.id} /><div><h3>{app.name}</h3><p>{app.category}<span className="app-mobile-permission"> · {app.allowed ? 'Được phép' : 'Đã chặn'}</span></p></div></div>
-        <div className="managed-app-limit"><strong><Clock3 size={14} />{minutes(app.limitMinutes)} / ngày</strong><span>{app.scheduleEnabled ? `${app.schedule.start} – ${app.schedule.end}` : 'Không giới hạn khung giờ'}</span></div>
+        <div className="managed-app-identity"><AppMark id={app.processName || app.name} /><div><h3>{activityIdentity(app.name).name}</h3><p>{app.category}<span className="app-mobile-permission"> · {app.allowed ? 'Được phép' : 'Đã chặn'}</span></p></div></div>
+        <div className="managed-app-limit"><strong><Clock3 size={14} />{minutes(app.limitMinutes)} / ngày</strong><span>Đã dùng {minutes(app.usedMinutes)} · {app.scheduleEnabled ? `${app.schedule.start} – ${app.schedule.end}` : 'Không giới hạn khung giờ'}</span></div>
         <div className="managed-app-controls"><span className={`rule-state ${app.allowed ? 'enabled' : ''}`}>{app.allowed ? 'Được phép' : 'Đã chặn'}</span><LiquidSwitch checked={app.allowed} disabled={busy} label={`Cho phép ${app.name}`} onCheckedChange={allowed => { void toggle(app, allowed); }} /><Button tone="quiet" size="sm" disabled={busy} className="settings-edit-button" icon={<Pencil size={15} />} aria-label={`Chỉnh sửa ${app.name}`} onClick={() => openEditor(app)}><span>Chỉnh sửa</span></Button></div>
       </article>)}</div> : <EmptyState icon={<LayoutGrid />} title="Chưa có ứng dụng" description="Danh sách ứng dụng của thiết bị sẽ xuất hiện tại đây." />}
       <Pager page={currentPage} total={state.apps.length} pageSize={pageSize} onChange={setPage} />

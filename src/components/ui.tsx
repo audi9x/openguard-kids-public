@@ -1,6 +1,7 @@
 import { useRef, useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react';
 import { GlassCard, LiquidBadge, LiquidButton, LiquidDialog, LiquidIconButton, useLiquidToast, type LiquidButtonProps } from '@liquefy-ui/react';
-import { ArrowLeft, CheckCheck, ChevronLeft, ChevronRight, Globe2, Blocks } from 'lucide-react';
+import { AppWindow, ArrowLeft, CheckCheck, ChevronLeft, ChevronRight, Globe2, Blocks, Calculator, Gamepad2, Instagram } from 'lucide-react';
+import { activityIdentity } from '../lib/activity';
 import { Link } from 'react-router-dom';
 
 export function Button({ tone = 'primary', icon, className = '', children, ...props }: LiquidButtonProps & { tone?: 'primary' | 'soft' | 'quiet' | 'danger'; icon?: ReactNode }) {
@@ -68,8 +69,24 @@ export function Pager({ page, total, onChange, pageSize = 3 }: { page: number; t
   );
 }
 
-export function AppMark({ id, className = '' }: { id: string; className?: string }) {
-  return <span className={`app-mark app-mark-${id} ${className}`} aria-hidden="true">{id === 'chrome' ? <span className="chrome-symbol" /> : id === 'word' ? 'W' : id === 'minecraft' ? <Blocks /> : id === 'youtube' ? <span className="play-symbol" /> : <Globe2 />}</span>;
+export function AppMark({ id: subject, className = '' }: { id: string; className?: string }) {
+  const identity = activityIdentity(subject).icon;
+  const id = identity === 'generic' ? subject : identity;
+  return <span className={`app-mark app-mark-${id.replace(/[^a-z0-9-]/gi, '')} ${className}`} aria-hidden="true">
+    {id === 'chrome' ? <span className="chrome-symbol" />
+      : id === 'word' ? 'W'
+      : id === 'edge' ? 'e'
+      : id === 'firefox' ? 'Fx'
+      : id === 'coccoc' ? 'CC'
+      : id === 'minecraft' ? <Blocks />
+      : id === 'game' ? <Gamepad2 />
+      : id === 'youtube' ? <span className="play-symbol" />
+      : id === 'facebook' ? <b style={{ color: '#1877f2', fontSize: 25, fontFamily: 'Arial', lineHeight: 1 }}>f</b>
+      : id === 'instagram' ? <Instagram color="#c13584" />
+      : id === 'calculator' ? <Calculator />
+      : id === 'app' || /\.exe$/i.test(id) ? <AppWindow />
+      : <Globe2 />}
+  </span>;
 }
 
 export function StatusBadge({ children, tone = 'success' }: { children: ReactNode; tone?: 'success' | 'neutral' | 'warning' }) {

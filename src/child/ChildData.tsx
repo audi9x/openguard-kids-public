@@ -1,24 +1,30 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Button, EmptyState } from '../components/ui';
 import { useDemo } from '../state/store';
 import type { DemoNotification, DemoState, RequestInput } from '../state/types';
 import type { AuditRecord, PolicyDocument, Report, RequestRecord } from '../live/types';
 import { blockedDomainsForDemo, blockedDomainsForDevice } from './blockedDomains';
+import { matchesAppSubject } from '../lib/activity';
+import AgentHostStatus, { type AgentHostInfo } from './AgentHostStatus';
+import ChildStartupHome from './ChildStartupHome';
+import type { DnsStatus } from './presentation';
 
 interface AgentStatus {
   device_id: string; child_id: string; used_seconds: number; remaining_seconds: number;
   effective_limit_seconds: number; policy_version: number; locked: boolean;
   online: boolean; last_sync: string | null; actor: string; management_active: boolean;
+  management_state?: 'active' | 'admin_paused' | 'child_session_inactive' | 'session_worker_unavailable' | 'purge_pending' | 'tray_recovering' | 'tray_unavailable';
   policy_expired: boolean; network_error: string | null; generation: number;
   device_name?: string;
-  notice_history?: { id: string; title: string; message: string; created_at: string }[];
+  dns?: DnsStatus;
+  notice_history?: { id: string; title: string; message: string; created_at: string; blocked_domain?: string }[];
 }
 interface BridgeRules { document: PolicyDocument; actor: string; version: number }
 interface Cached<T> { data: T | null; last_sync: string | null; online: boolean }
 interface Snapshot {
   status: AgentStatus; rules: BridgeRules; report: Report | null;
   requests: RequestRecord[]; audit: AuditRecord[];
+  noticesState?: 'loading' | 'ready' | 'unavailable';
 }
 interface ChildData {
   state: DemoState;
@@ -26,6 +32,10 @@ interface ChildData {
   blockedDomains: string[];
   status?: AgentStatus;
   report?: Report | null;
+  bridgeError?: string;
+  bridgeIssue?: 'bridge' | 'ipc' | 'policy';
+  noticesState?: Snapshot['noticesState'];
+  openStatus?(): void;
   actions: {
     submitRequest(input: RequestInput): string | Promise<string>;
     markNotificationsRead(): void;
@@ -42,25 +52,22 @@ function notifications(snapshot: Snapshot): DemoNotification[] {
     createdAt: request.decided_at ?? request.created_at, read: false,
   }));
   return [
-    ...(snapshot.status.notice_history ?? []).map(notice => ({
+    ...(snapshot.status.notice_history ?? []).filter(notice => notice.title !== 'Website đang được giới hạn').map(notice => ({
       id: notice.id, title: notice.title, message: notice.message,
       createdAt: notice.created_at, read: false,
     })),
     ...decisions,
-    ...snapshot.audit.map(entry => ({
-      id: entry.id, title: entry.action === 'policy_changed' ? 'Quy tắc đã được cập nhật' : entry.action,
-      message: `${entry.actor} đã cập nhật quy tắc. Con có thể xem nội dung trước và sau trong Lịch sử.`,
-      createdAt: entry.at, read: false,
-    })),
-  ].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  ].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 20);
 }
 
 function viewState(snapshot: Snapshot, read: Set<string>): DemoState {
   const { document } = snapshot.rules;
   const usage = new Map(snapshot.report?.apps.map(app => [app.name, app.seconds / 60]) ?? []);
-  const apps = document.apps.map(app => ({ ...app, usedMinutes: usage.get(app.name) ?? 0 }));
+  const apps = document.apps.map(app => ({ ...app, usedMinutes: [...usage].reduce(
+    (minutes, [name, duration]) => minutes + (matchesAppSubject(name, app) ? duration : 0), 0),
+  }));
   for (const [name, usedMinutes] of usage) {
-    if (!apps.some(app => app.name === name)) apps.push({
+    if (!apps.some(app => matchesAppSubject(name, app))) apps.push({
       id: `observed-${name}`, name, category: 'Đã sử dụng', usedMinutes,
       allowed: true, limitMinutes: document.time.weekdayMinutes, scheduleEnabled: false,
       schedule: { start: '00:00', end: '23:59' },
@@ -94,7 +101,7 @@ function viewState(snapshot: Snapshot, read: Set<string>): DemoState {
       before: typeof entry.before === 'string' ? entry.before : JSON.stringify(entry.before),
       after: typeof entry.after === 'string' ? entry.after : JSON.stringify(entry.after), revision: entry.revision,
     })),
-    domainUsage: snapshot.report?.domains.map(domain => ({ hostname: domain.hostname, minutes: 0, blocked: domain.blocked })) ?? [],
+    domainUsage: snapshot.report?.domains.map(domain => ({ hostname: domain.hostname, minutes: 0, blocked: domain.blocked, queries: domain.queries })) ?? [],
     activity: [],
     reports: { today: snapshot.report?.chart.map(point => ({ label: point.label, minutes: point.seconds / 60 })) ?? [], week: [], month: [] },
   };
@@ -103,16 +110,25 @@ function viewState(snapshot: Snapshot, read: Set<string>): DemoState {
 function AgentChildProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [error, setError] = useState('');
+  const [issue, setIssue] = useState<'bridge' | 'ipc' | 'policy'>('bridge');
   const [read, setRead] = useState<Set<string>>(new Set());
+  const [host, setHost] = useState<AgentHostInfo | null>(null);
+  const [viewer, setViewer] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [technical, setTechnical] = useState(false);
   const csrf = useRef('');
   const refreshing = useRef(false);
+  const historyRefreshing = useRef(false);
+  const requestRevision = useRef(0);
+  const controller = useRef<AbortController | null>(null);
+  const pendingControllers = useRef(new Set<AbortController>());
 
-  async function call<T>(path: string, body?: unknown): Promise<T> {
+  async function call<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
     const response = await fetch(`/bridge/${path}`, {
       method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: body === undefined ? {} : { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf.current },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(12000),
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : AbortSignal.timeout(12000),
     });
     const value = await response.json();
     if (!response.ok) throw new Error(typeof value.error?.message === 'string' ? value.error.message
@@ -121,41 +137,93 @@ function AgentChildProvider({ children }: { children: ReactNode }) {
   }
 
   async function refresh() {
-    if (refreshing.current) return;
+    if (refreshing.current && !controller.current?.signal.aborted) return;
     refreshing.current = true;
+    controller.current = new AbortController();
+    const requestController = controller.current;
+    pendingControllers.current.add(requestController);
+    const signal = requestController.signal;
+    let phase: 'bridge' | 'ipc' | 'policy' = 'bridge';
     try {
-      if (!csrf.current) csrf.current = (await call<{ csrf_token: string }>('session')).csrf_token;
-      const [status, rules, report, requests, audit] = await Promise.all([
-        call<AgentStatus>('status'), call<BridgeRules>('rules'),
-        call<Cached<Report>>('reports'), call<Cached<{ requests: RequestRecord[] }>>('requests'),
-        call<Cached<{ entries: AuditRecord[] }>>('audit'),
+      const session = await call<{ csrf_token: string; mode?: 'viewer' | 'child'; agent?: AgentHostInfo }>('session', undefined, signal);
+      if (signal.aborted) return;
+      csrf.current = session.csrf_token;
+      setHost(session.agent ?? null);
+      setViewer(session.mode === 'viewer');
+      if (session.mode === 'viewer') { setSnapshot(null); setError(''); return; }
+      phase = 'ipc';
+      // The time/policy view does not wait for reports, request history or audit.
+      const [status, rules] = await Promise.all([
+        call<AgentStatus>('status', undefined, signal), call<BridgeRules>('rules', undefined, signal),
       ]);
+      if (signal.aborted) return;
+      phase = 'policy';
       if (!rules.document || !status.device_id) throw new Error('Agent chưa có chính sách hợp lệ. Con nhờ bố mẹ kiểm tra ghép đôi.');
-      setSnapshot({ status, rules, report: report.data, requests: requests.data?.requests ?? [], audit: audit.data?.entries ?? [] });
+      setSnapshot(current => ({ status, rules,
+        report: current?.status.device_id === status.device_id ? current.report : null,
+        requests: current?.status.device_id === status.device_id ? current.requests : [],
+        audit: current?.status.device_id === status.device_id ? current.audit : [],
+        noticesState: current?.status.device_id === status.device_id ? current.noticesState : 'loading',
+      }));
+      setLoading(false);
       setError('');
+      // Slow history never holds the five-second status/policy polling lock.
+      if (controller.current?.signal === signal) refreshing.current = false;
+      if (historyRefreshing.current) return;
+      historyRefreshing.current = true;
+      const revisionAtRead = requestRevision.current;
+      const optional = await Promise.allSettled([
+        call<Cached<Report>>('reports', undefined, signal).then(result => {
+          if (!signal.aborted) setSnapshot(current => current?.status.device_id === status.device_id ? { ...current, report: result.data } : current);
+        }),
+        call<Cached<{ requests: RequestRecord[] }>>('requests', undefined, signal).then(result => {
+          if (!signal.aborted && requestRevision.current === revisionAtRead) setSnapshot(current => current?.status.device_id === status.device_id ? { ...current, requests: result.data?.requests ?? [] } : current);
+        }),
+        call<Cached<{ entries: AuditRecord[] }>>('audit', undefined, signal).then(result => {
+          if (!signal.aborted) setSnapshot(current => current?.status.device_id === status.device_id ? { ...current, audit: result.data?.entries ?? [] } : current);
+        }),
+      ]);
+      historyRefreshing.current = false;
+      if (!signal.aborted) setSnapshot(current => current?.status.device_id === status.device_id
+        ? { ...current, noticesState: optional[1].status === 'fulfilled' && optional[2].status === 'fulfilled' ? 'ready' : 'unavailable' } : current);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Chưa kết nối được Agent trên máy này.');
-    } finally { refreshing.current = false; }
+      if (!signal.aborted) {
+        setIssue(phase);
+        setError(cause instanceof Error ? cause.message : 'Chưa kết nối được Agent trên máy này.');
+      }
+    } finally {
+      if (!signal.aborted) setLoading(false);
+      if (controller.current?.signal === signal) refreshing.current = false;
+      pendingControllers.current.delete(requestController);
+    }
   }
 
   useEffect(() => {
     void refresh();
     const interval = window.setInterval(() => { void refresh(); }, 5000);
-    return () => window.clearInterval(interval);
+    const requests = pendingControllers.current;
+    return () => { window.clearInterval(interval); for (const pending of requests) pending.abort(); };
     // The bridge client uses one stable origin and an opaque session for this mount.
   }, []);
 
-  if (!snapshot || error) return <main className="child-experience"><section className="child-companion child-bridge-state">
-    <EmptyState title={error ? 'Chưa kết nối được Agent' : 'Đang kết nối Agent'} description={error || 'Đang đọc trạng thái trên máy này.'} />
-    <Button onClick={() => { csrf.current = ''; void refresh(); }}>Thử lại</Button>
-  </section></main>;
+  if (technical && host) return <AgentHostStatus info={host} error={error} viewOnly={viewer}
+    ipc={viewer ? 'Không truy cập trong chế độ xem' : error ? issue === 'policy' ? 'Đã nhận dữ liệu' : issue === 'bridge' ? 'Chưa xác minh' : 'Chưa kết nối' : snapshot ? 'Đã nhận dữ liệu' : 'Đang kết nối'}
+    issue={issue}
+    cloud={error ? undefined : snapshot?.status} onBack={() => setTechnical(false)}
+    onRefresh={() => { void refresh(); }} onPair={async () => { await call('pair', {}); }} />;
+
+  if (!snapshot || viewer) return <ChildStartupHome host={host} viewer={viewer} loading={loading} error={error} issue={issue}
+    onStatus={() => setTechnical(true)} onRefresh={() => { setLoading(true); void refresh(); }} onPair={() => setTechnical(true)} />;
 
   const value: ChildData = {
     state: viewState(snapshot, read), agent: true, status: snapshot.status, report: snapshot.report,
-    blockedDomains: blockedDomainsForDevice(snapshot.report, snapshot.status.child_id, snapshot.status.device_id),
+    bridgeError: error, bridgeIssue: issue, noticesState: snapshot.noticesState, openStatus: () => setTechnical(true),
+    blockedDomains: blockedDomainsForDevice(snapshot.report, snapshot.status.child_id, snapshot.status.device_id,
+      snapshot.status.notice_history?.flatMap(notice => notice.blocked_domain ? [notice.blocked_domain] : []).reverse()),
     actions: {
       async submitRequest(input) {
         const result = await call<RequestRecord>('requests', { ...input, app_id: input.appId });
+        requestRevision.current++;
         setSnapshot(current => current ? { ...current, requests: [result, ...current.requests.filter(item => item.id !== result.id)] } : current);
         return result.id;
       },

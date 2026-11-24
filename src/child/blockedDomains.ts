@@ -11,13 +11,14 @@ function uniqueHostnames(values: string[]): string[] {
   return [...domains];
 }
 
-export function blockedDomainsForDevice(report: Report | null, childId: string, deviceId: string): string[] {
-  if (!report || report.child_id !== childId || !childId || !deviceId) return [];
+export function blockedDomainsForDevice(report: Report | null, childId: string, deviceId: string, deviceNotices: string[] = []): string[] {
+  if (!childId || !deviceId) return [];
   // Aggregate domains have no device identity; only these events prove the current device scope.
-  return uniqueHostnames(report.events
+  const cloudDomains = (report?.child_id === childId ? report.events : [])
     .filter(event => event.type === 'blocked_domain' && event.child_id === childId && event.device_id === deviceId && Number.isFinite(Date.parse(event.ts)))
     .sort((first, second) => Date.parse(second.ts) - Date.parse(first.ts))
-    .map(event => event.subject));
+    .map(event => event.subject);
+  return uniqueHostnames([...deviceNotices, ...cloudDomains]);
 }
 
 export function blockedDomainsForDemo(state: DemoState): string[] {

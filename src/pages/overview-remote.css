@@ -69,7 +69,7 @@
 .overview-controls { display: flex; flex-direction: column; }
 .quiet-dot { width: 6px; height: 6px; border-radius: 50%; background: #bdd0aa; }
 .control-intro { color: #667b66; font-size: 13px; line-height: 1.5; margin-top: 7px; }
-.quick-action-list { display: grid; grid-template-columns: 1fr; gap: 11px; flex: 1; align-content: center; padding-block: 16px; }
+.quick-action-list { display: grid; flex: 1; align-content: center; padding-block: 16px; }
 .quick-action-list .og-button { height: 48px; justify-content: flex-start; padding-inline: 18px; }
 .overview-controls > .text-link { margin-top: auto; }
 .remote-grid { display: grid; grid-template-columns: minmax(300px,.85fr) minmax(0,1.4fr); gap: 24px; }
@@ -131,7 +131,7 @@
   .today-foot > a > svg { width: 11px; }
   .overview-controls { order: 1; padding: 0; background: transparent; border: 0; box-shadow: none; }
   .overview-controls .panel-heading,.control-intro,.overview-controls > .text-link { display: none; }
-  .quick-action-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0; }
+  .quick-action-list { padding: 0; }
   .quick-action-list .og-button { height: 50px; min-height: 50px; padding-inline: 13px; justify-content: center; font-size: 13px; }
   .overview-request { order: 2; min-height: 125px; padding: 14px; position: relative; }
   .overview-request > .panel-heading { position: absolute; top: 14px; left: 14px; }
@@ -173,8 +173,7 @@
   .device-state-strip { margin-top: 16px; padding-top: 13px; }
   .remote-action-panel { padding: 18px; }
   .remote-action-panel > .section-title,.remote-help { display: none; }
-  .remote-command-row { grid-template-columns: 28px minmax(0,1fr) auto; gap: 9px; padding: 15px 0; }
-  .remote-command-row:first-of-type { border-top: 0; padding-top: 0; }
+  .remote-command-row { grid-template-columns: 28px minmax(0,1fr) auto; gap: 9px; border-top: 0; padding: 0; }
   .remote-command-icon { width: 28px; height: 28px; border-radius: 9px; }
   .remote-command-icon svg { width: 16px; height: 16px; }
   .remote-command-row h3 { font-size: 13px; }

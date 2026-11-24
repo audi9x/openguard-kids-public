@@ -1,8 +1,9 @@
+import { activityIdentity, dnsDomainCount, rankDnsDomains, reportApplications } from '../lib/activity';
 import { useState } from 'react';
 import { LiquidDialog, LiquidSegmented } from '@liquefy-ui/react';
 import { AppWindow, BookOpenCheck, Globe2, History } from 'lucide-react';
 import { AppMark, Button, EmptyState, Pager } from '../components/ui';
-import { fullDate, minutes, shortTime } from '../lib/format';
+import { fullDate, minutes, shortTime, usageDuration } from '../lib/format';
 import { isExemptHostname } from '../state/store';
 import { useChildData as useDemo } from '../child/ChildData';
 import type { WebCategory } from '../state/types';
@@ -41,8 +42,10 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
   const pageSize = 3;
   const currentPage = Math.min(page, Math.max(1, Math.ceil(state.audit.length / pageSize)));
   const audit = state.audit.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const apps = [...state.apps].sort((first, second) => second.usedMinutes - first.usedMinutes).slice(0, 10);
-  const domains = [...state.domainUsage].sort((first, second) => second.minutes - first.minutes).slice(0, 10);
+  const apps = agent ? report ? reportApplications(report, state).slice(0, 10) : []
+    : [...state.apps].filter(app => app.usedMinutes > 0).sort((first, second) => second.usedMinutes - first.usedMinutes).slice(0, 10)
+      .map(app => ({ ...app, icon: app.processName || app.id }));
+  const domains = rankDnsDomains(agent ? report?.domains ?? [] : state.domainUsage);
   const deniedApps = state.apps.filter(app => !app.allowed);
   const blockedDomains = state.webFilter.rules.filter(rule => rule.enabled
     && !isExemptHostname(rule.hostname, state.policy.web)
@@ -75,15 +78,15 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
             <p>Con đã dùng máy tính {minutes(state.device.usedMinutes)}.</p>
             <h4><AppWindow size={15} />Ứng dụng dùng nhiều nhất</h4>
             {apps.length ? <ul className="child-usage-list" aria-label="Thời gian theo ứng dụng của con">
-              {apps.map(app => <li key={app.id}><AppMark id={app.id} /><strong>{app.name}</strong><span>{minutes(app.usedMinutes)}</span></li>)}
+              {apps.map(app => <li key={app.id}><AppMark id={app.icon} /><strong>{app.name}</strong><span>{agent ? usageDuration(app.usedMinutes * 60) : minutes(app.usedMinutes)}</span></li>)}
             </ul> : <p>Hôm nay chưa có hoạt động ứng dụng.</p>}
           </section>
           <section className="child-transparency-section">
-            <h4><Globe2 size={15} />Website dùng nhiều nhất</h4>
-            {domains.length ? <ul className="child-domain-list" aria-label="Hoạt động website của con">
-              {domains.map(domain => <li key={domain.hostname}><strong>{domain.hostname}</strong><span>{agent ? `${report?.domains.find(item => item.hostname === domain.hostname)?.queries ?? 0} lượt hỏi DNS` : minutes(domain.minutes)} · {domain.blocked} lần bị chặn</span></li>)}
-            </ul> : <p>Hôm nay chưa có hoạt động website.</p>}
-            <p className="child-transparency-note">Chỉ có tên ứng dụng, tên miền và thời gian sử dụng. Nội dung con đọc, gõ hay nhắn tin không được ghi lại.</p>
+            <h4><Globe2 size={15} />Truy vấn tên miền</h4>
+            {domains.length ? <ul className="child-domain-list" aria-label="Số lượt truy vấn DNS">
+              {domains.map(domain => <li key={domain.hostname}><strong>{activityIdentity(domain.hostname).name}</strong><span>{dnsDomainCount(domain)}</span></li>)}
+            </ul> : <p>Hôm nay chưa có lượt truy vấn DNS.</p>}
+            <p className="child-transparency-note">Báo cáo hiển thị thời gian dùng ứng dụng và số lượt DNS theo tên miền.</p>
           </section>
         </>}
         {section === 'rules' && <>
@@ -113,7 +116,7 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
             {blockedDomains.length ? <ul className="child-rule-list">
               {blockedDomains.map(rule => <li key={rule.id}><strong>{rule.hostname}</strong><p>Phụ huynh {state.parent.name} đã thêm vào danh sách giới hạn.{!state.webFilter.enabled && ' Quy tắc hiện tạm dừng.'}</p></li>)}
             </ul> : <p>Danh sách tên miền đang chặn còn trống.</p>}
-            {state.policy.web.approvedDomains.length > 0 && <p>Những địa chỉ bố mẹ đã đồng ý riêng gồm {state.policy.web.approvedDomains.join(', ')}. Ngoại lệ này chỉ áp dụng cho đúng địa chỉ được duyệt, ưu tiên hơn quy tắc chặn tên miền và nhóm website.</p>}
+            {state.policy.web.approvedDomains.length > 0 && <p>Những địa chỉ bố mẹ đã đồng ý riêng gồm {state.policy.web.approvedDomains.join(', ')}. Ngoại lệ được ưu tiên hơn quy tắc chặn tên miền và nhóm website.{state.policy.web.includeSubdomains ? ' Nếu bố mẹ duyệt tên miền gốc, địa chỉ www tương ứng cũng được phép.' : ' Ngoại lệ áp dụng cho đúng địa chỉ được duyệt.'}</p>}
             <p>Nhóm đang giới hạn theo cấu hình của bố mẹ{state.policy.web.blockedCategories.length ? ` gồm ${state.policy.web.blockedCategories.map(category => categories[category]).join(', ')}.` : ' hiện chưa có.'}</p>
             <p>SafeSearch {state.policy.web.safeSearch ? 'được bật trong cấu hình' : 'đang tắt trong cấu hình'} để tìm kiếm phù hợp lứa tuổi.</p>
             <h4>Những nơi được ưu tiên an toàn</h4>

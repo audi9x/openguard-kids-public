@@ -6,6 +6,10 @@
 .requirements-metric { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 12px 0; }
 .requirements-metric strong { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
 .requirements-metric > span { flex: none; color: var(--muted); }
+.requirements-metric-identity { display: flex; align-items: center; gap: 8px; }
+.requirements-metric-identity .app-mark { width: 28px; height: 28px; border-radius: 8px; }
+.requirements-metric-identity .app-mark svg { width: 17px; height: 17px; }
+.requirements-dns-metric > span { flex: 0 1 auto; text-align: right; }
 .requirements-audit { border-bottom: 1px solid var(--line); padding-bottom: 16px; }
 .requirements-audit > p, .requirements-audit > time { color: var(--muted); font-size: .75rem; }
 .requirements-audit dl { margin: 8px 0 0; }

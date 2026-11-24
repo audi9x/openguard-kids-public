@@ -1,0 +1,13 @@
+.child-agent-status { gap: 18px; }
+.child-agent-status .child-intro { margin-top: 8px; }
+.child-agent-status .child-intro p { line-height: 1.6; }
+.child-agent-status-panel { padding: 16px; }
+.child-agent-status-panel dl { margin: 0; display: grid; gap: 14px; }
+.child-agent-status-panel dl > div { display: flex; justify-content: space-between; gap: 14px; font-size: 12px; line-height: 1.5; }
+.child-agent-status-panel dt { color: #84977b; }
+.child-agent-status-panel dd { margin: 0; text-align: right; color: #3a6042; font-weight: 500; overflow-wrap: anywhere; }
+.child-agent-status-notice { display: flex; align-items: start; gap: 9px; color: #718568; }
+.child-agent-status-notice svg { flex: none; margin-top: 2px; }
+.child-agent-status-notice p, .child-agent-status-detail { margin: 0; color: #718568; font-size: 12px; line-height: 1.65; }
+.child-agent-status-actions { display: grid; gap: 7px; margin-top: auto; }
+@media (max-height: 570px) { .child-agent-status { gap: 13px; } }
