@@ -1,0 +1,68 @@
+.account-screen { display: grid; min-height: 100dvh; place-items: center; padding: 24px; background: radial-gradient(ellipse at 90% 10%, #e2f0e4, transparent 60%), #f5f8f4; }
+.account-panel { width: 100%; max-width: 460px; display: grid; gap: 18px; padding: 30px; }
+.account-brand { justify-self: start; margin-bottom: 8px; }
+.account-panel h1 { font-size: 26px; line-height: 1.25; font-weight: 550; letter-spacing: -.045em; color: #284b3b; }
+.account-intro, .account-footnote, .live-muted { color: var(--muted); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.account-footnote { font-size: 12px; }
+.account-form { display: grid; gap: 16px; min-width: 0; }
+.account-form .lq-text-field, .family-manager .lq-text-field { min-width: 0; }
+.account-secondary { display: flex; gap: 9px; flex-wrap: wrap; }
+.account-error { border: 1px solid #ecd5ca; border-radius: 10px; background: #fcf1eb; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: #9a5c4b; overflow-wrap: anywhere; }
+.family-manager { display: grid; gap: 20px; min-width: 0; }
+.family-manager h3 { font-size: 15px; font-weight: 550; }
+.family-context-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.family-context-fields > label { display: grid; gap: 6px; min-width: 0; color: var(--muted); font-size: 12px; }
+.family-context-fields select { width: 100%; min-width: 0; min-height: 40px; border: 1px solid #dce7d5; border-radius: 10px; background: #f8fbf5; padding: 7px 9px; color: var(--ink); font-size: 13px; }
+.family-create-form { display: grid; gap: 12px; min-width: 0; border-top: 1px solid var(--line); padding-top: 16px; }
+.family-create-form > .og-button { justify-self: start; }
+.family-manager-actions { margin-top: 0; }
+.enrollment-result { display: grid; justify-items: center; gap: 8px; padding: 15px; border: 1px solid #cee4d3; border-radius: 14px; background: #eef7ed; }
+.enrollment-result strong { font-size: 24px; letter-spacing: .12em; color: var(--emerald); font-family: ui-monospace, monospace; }
+.enrollment-result span, .live-deletion-state { color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.live-context-trigger { padding: 0; color: inherit; font: inherit; font-weight: 500; cursor: pointer; text-align: left; }
+.live-context-trigger:hover { color: var(--emerald); }
+.live-context-trigger:focus-visible { outline: 2px solid var(--emerald); outline-offset: 4px; border-radius: 3px; }
+.live-status-error { position: fixed; z-index: 80; top: 12px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; border: 1px solid #ecd5ca; background: #fff7f0; color: #8d5c48; padding: 12px 16px; border-radius: 14px; box-shadow: var(--shadow); font-size: 13px; line-height: 1.5; }
+.live-status-error > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.live-profile-panel { display: grid; gap: 18px; }
+.live-profile-info { display: grid; gap: 7px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.live-profile-info strong { color: var(--ink); font-weight: 550; }
+.live-connection-details { display: grid; gap: 5px; margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.live-header-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.live-command-list { display: grid; gap: 12px; }
+.live-command-item { display: grid; gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.live-command-item > strong { color: var(--ink); font-weight: 550; }
+.live-command-item > span, .live-command-item > time { color: var(--muted); font-size: 12px; }
+@media (max-width: 600px) {
+  .account-screen { padding: 16px; }
+  .account-panel { padding: 22px 18px; gap: 16px; }
+  .account-panel h1 { font-size: 24px; }
+  .family-context-fields { gap: 10px; }
+  .family-setup-panel { max-width: 520px; }
+  .live-header-actions { flex-direction: column; align-items: stretch; }
+  .live-header-actions .og-button { font-size: 11px; }
+  .settings-page.device-page--live { gap: 8px; }
+  .device-page--live > .live-connection-details { margin-top: 0; gap: 3px; line-height: 1.4; }
+  .settings-page.device-page--live .device-focus-panel { padding-block: 16px; }
+  .device-page--live .device-time-metrics { padding-block: 14px 12px; }
+  .device-page--live .device-state-line { margin-top: 10px; gap: 4px; }
+  .device-page--live .device-main-actions { margin-top: 12px; }
+  .device-page--live .device-destination { padding-block: 12px; }
+}
+.account-password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+}
+.account-password-toggle:hover { color: var(--emerald); background: #e8f3ec; }
+/* The field's existing focus-within ring remains visible when Tab reaches the
+   eye button. A filled button state identifies it without a second outline. */
+.account-password-toggle:focus-visible { outline: 0; color: var(--emerald); background: #deeee4; }

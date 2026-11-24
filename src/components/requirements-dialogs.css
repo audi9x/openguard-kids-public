@@ -1,0 +1,20 @@
+.requirements-dialog { --dialog-max-width: 620px; }
+.requirements-dialog .requirements-tabs { width: 100%; margin: 16px 0; }
+.requirements-detail-body { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 12px; color: var(--ink); font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.requirements-detail-body h3 { font-size: .9375rem; font-weight: 600; }
+.requirements-muted { color: var(--muted); font-size: .8125rem; }
+.requirements-metric { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 12px 0; }
+.requirements-metric strong { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.requirements-metric > span { flex: none; color: var(--muted); }
+.requirements-audit { border-bottom: 1px solid var(--line); padding-bottom: 16px; }
+.requirements-audit > p, .requirements-audit > time { color: var(--muted); font-size: .75rem; }
+.requirements-audit dl { margin: 8px 0 0; }
+.requirements-audit dt { color: var(--muted); font-size: .75rem; margin-top: 7px; }
+.requirements-audit dd { margin: 0; max-height: 150px; overflow: auto; }
+.requirements-dialog .pager { margin-top: 16px; }
+.privacy-dialog .requirements-detail-body h3:not(:first-child) { margin-top: 8px; }
+.profile-requirements-actions { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+@media (max-width: 480px) {
+  .requirements-tabs .lq-segmented__button { padding-inline: 5px; font-size: .75rem; }
+  .profile-requirements-actions .og-button { min-height: 36px; }
+}

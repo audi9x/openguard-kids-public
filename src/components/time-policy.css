@@ -1,0 +1,32 @@
+.time-policy-dialog { --dialog-max-width: 640px; }
+.time-policy-form { display: grid; min-width: 0; gap: 15px; }
+.time-policy-quotas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.time-policy-quotas .lq-text-field { min-width: 0; margin-top: 0; }
+.time-policy-day-tools { display: flex; align-items: end; justify-content: space-between; gap: 14px; }
+.time-policy-day { display: grid; min-width: 0; gap: 6px; color: var(--muted); font-size: 12px; }
+.time-policy-day select { min-height: 36px; padding: 7px 10px; border: 1px solid #dce7d5; border-radius: 10px; background: #f9fbf5; color: var(--ink); font: inherit; font-size: 13px; }
+.time-policy-bulk { display: flex; flex-wrap: wrap; gap: 7px; }
+.time-policy-schedule { min-width: 0; padding: 0; border: 0; }
+.time-policy-schedule legend { padding: 0; margin-bottom: 10px; font-size: 13px; color: #526c5a; }
+.time-policy-slots { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.time-policy-slot { min-width: 0; min-height: 34px; padding: 4px; border: 1px solid #dce5dc; border-radius: 8px; background: #f6f8f3; color: #778477; font-size: 12px; line-height: 1.4; cursor: pointer; }
+.time-policy-slot.allowed { border-color: #99c8ae; background: #e0f0e5; color: #2b7154; }
+.time-policy-slot:hover { border-color: #518d6c; }
+.time-policy-slot:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
+.time-policy-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--muted); font-size: 11px; }
+.time-policy-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.time-policy-legend i { width: 10px; height: 10px; border: 1px solid #99c8ae; border-radius: 3px; background: #e0f0e5; }
+.time-policy-legend span:nth-child(2) i { border-color: #dce5dc; background: #f6f8f3; }
+.time-policy-notice, .time-policy-demo { margin: 0; font-size: 12px; line-height: 1.5; color: #637968; overflow-wrap: anywhere; }
+.time-policy-demo { color: #7b897d; }
+.time-policy-form .dialog-actions { margin-top: 0; }
+@media (max-width: 600px) {
+  .time-policy-form { gap: 12px; }
+  .time-policy-day-tools { display: grid; gap: 10px; }
+  .time-policy-day { grid-template-columns: 1fr 1fr; align-items: center; }
+  .time-policy-bulk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .time-policy-bulk .og-button { padding-inline: 8px; font-size: 11px; }
+  .time-policy-slots { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  .time-policy-slot { min-height: 31px; font-size: 11px; }
+  .time-policy-notice, .time-policy-demo { font-size: 11px; }
+}

@@ -1,0 +1,1 @@
+-- Live environments start empty. Demo families remain isolated in the frontend.

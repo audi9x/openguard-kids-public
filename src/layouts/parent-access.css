@@ -1,0 +1,17 @@
+.parent-demo-access { display: flex; align-items: center; gap: 10px; }
+.parent-demo-label { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 8px; border: 1px solid #dce8df; border-radius: 8px; background: #edf5ee; color: #607a67; font-size: 11px; line-height: 1.4; white-space: nowrap; }
+.parent-login-cta { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 8px 15px; border: 1px solid #218568; border-radius: 12px; background: linear-gradient(150deg,#329b7b,#237e61); box-shadow: inset 0 1px 0 #ffffff38,0 3px 9px #2b755b12; color: white; font-size: 13px; font-weight: 550; line-height: 1.4; white-space: nowrap; }
+.parent-login-cta:hover { background: #237e61; }
+@media (max-width: 1000px) {
+  .parent-demo-access { gap: 7px; }
+  .parent-demo-label { min-height: 25px; padding: 3px 6px; font-size: 10px; }
+  .parent-login-cta { min-height: 40px; padding: 8px 11px; font-size: 12px; gap: 5px; }
+  .parent-login-cta > svg { display: none; }
+  .parent-app:has(.parent-demo-access) .app-topbar { gap: 10px; }
+  .parent-app:has(.parent-demo-access) .topbar-actions { gap: 5px; }
+  .parent-app:has(.parent-demo-access) .brand { font-size: 15px; gap: 6px; }
+  .parent-app:has(.parent-demo-access) .brand-symbol { width: 26px; height: 30px; border-radius: 9px; }
+}
+@media (max-width: 370px) {
+  .parent-app:has(.parent-demo-access) .brand > span:last-child { display: none; }
+}

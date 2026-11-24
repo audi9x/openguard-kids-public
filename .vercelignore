@@ -1,0 +1,16 @@
+# Upload only the frontend inputs needed by the Vite build.
+*
+!src
+!src/**
+!public
+!public/**
+!supabase
+!supabase/functions
+!supabase/functions/_shared
+!supabase/functions/_shared/website-classification.json
+!index.html
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!vercel.json

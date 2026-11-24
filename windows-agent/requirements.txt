@@ -1,0 +1,7 @@
+cryptography>=44.0,<48
+dnslib>=0.9.26,<1
+psutil>=6.1,<8
+publicsuffix2==2.20191221
+websocket-client>=1.8,<2
+tzdata>=2025.1
+pywin32>=308; sys_platform == "win32"

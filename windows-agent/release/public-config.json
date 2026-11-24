@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "supabase_url": "https://ihwddyjjivdeaztlhpvx.supabase.co",
+  "anon_key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlod2RkeWpqaXZkZWF6dGxocHZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2NTU2MTMsImV4cCI6MjExMDIzMTYxM30.WGI76DIOQqGTE5rzGCsxJYnhxMPIcZf1waIeENwPWr8",
+  "certificate_sha256": "eaff459adbbadb4654cbb9bb3ecf970baf05146c5732acbc70b32a7f4d3d62ae",
+  "policy_public_key": "rCjXm8WejJP4HM4/VYkj2hj3sNNhwfNoup8/3y2nnDk=",
+  "dns_upstream": "1.1.1.1"
+}

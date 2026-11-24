@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0",
+  "status": "lab-tested",
+  "windows": "Windows 10/11 x64",
+  "code_signing": "unsigned",
+  "url": "https://ihwddyjjivdeaztlhpvx.supabase.co/storage/v1/object/public/agent-releases/0.1.0/dc4ba5eca38d/OpenGuardKids-Setup.exe?download=OpenGuardKids-Setup.exe",
+  "sha256": "dc4ba5eca38db9676d61b65565df3c34f9311647196b578a8026487d49b1c804",
+  "bytes": 16538415,
+  "validation_note": "Bản thử nghiệm đã cài/gỡ và kiểm tra Service, Cloud, cộng giờ, chặn ứng dụng trên máy lab. Chưa nghiệm thu đầy đủ khóa Windows, offline và giao diện trong phiên đăng nhập riêng của trẻ."
+}

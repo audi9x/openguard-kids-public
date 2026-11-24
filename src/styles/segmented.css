@@ -1,0 +1,39 @@
+/* Keep the inset and track widths in sync with Liquefy's equal-width indicator. */
+.og-theme .lq-segmented {
+  --segment-inset: 4px;
+  --segment-gap: 2px;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--lq-segment-count), minmax(0, 1fr));
+  gap: var(--segment-gap);
+  inline-size: max-content;
+  max-inline-size: 100%;
+  padding: var(--segment-inset);
+  border: 1px solid #dce7de;
+  border-radius: 13px;
+  background: #ffffff70;
+}
+
+.og-theme .lq-segmented__item {
+  min-inline-size: 0;
+  padding-inline: clamp(8px, 2vw, 16px);
+  border-radius: 9px;
+  font-size: .85rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.og-theme .lq-segmented[data-liquid-size='sm'] .lq-segmented__item {
+  padding-inline: clamp(6px, 2vw, 12px);
+  font-size: .78rem;
+}
+
+.og-theme .lq-segmented__item:focus-visible {
+  outline-offset: -2px;
+}
+
+.og-theme .lq-segmented__indicator {
+  inset: var(--segment-inset) auto var(--segment-inset) var(--segment-inset);
+  width: calc((100% - 2 * var(--segment-inset) - (var(--lq-segment-count) - 1) * var(--segment-gap)) / var(--lq-segment-count));
+  height: auto;
+  transform: translateX(calc(var(--lq-segment-index) * (100% + var(--segment-gap))));
+}

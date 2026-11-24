@@ -1,0 +1,49 @@
+.website-list-actions { display: flex; align-items: center; gap: 12px; }
+.website-import-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.website-import-toolbar .og-button { min-height: 34px; font-size: .75rem; padding: 6px 12px; }
+.website-import-dialog { --dialog-max-width: 650px; }
+.website-import-content { display: flex; flex-direction: column; gap: 16px; }
+.website-import-content .dialog-actions { margin-top: 4px; }
+.website-import-guidance { padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #f6faf6; }
+.website-import-guidance p, .website-import-file p, .website-import-note { color: var(--muted); font-size: .75rem; line-height: 1.6; overflow-wrap: anywhere; }
+.website-import-guidance p + p { margin-top: 5px; }
+.website-import-guidance strong { color: var(--ink); font-weight: 550; }
+.website-import-guidance .og-button { margin-top: 7px; padding: 5px 8px; font-size: .75rem; min-height: 30px; }
+.website-import-file { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.website-import-file > label { color: var(--ink); font-size: .8125rem; font-weight: 500; }
+.website-import-file input { width: 100%; min-width: 0; padding: 7px; border: 1px solid var(--line); border-radius: 12px; background: #fafcf8; color: var(--ink); font-size: .75rem; }
+.website-import-file input::file-selector-button { padding: 7px 10px; margin-right: 9px; border: 0; border-radius: 7px; background: #e6f1e8; color: #356b50; cursor: pointer; font: inherit; }
+.website-import-file input:disabled { opacity: .6; }
+.website-import-file > .og-button { min-height: 36px; font-size: .8125rem; }
+.website-import-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.website-import-counts > div { padding: 10px 8px; border: 1px solid var(--line); border-radius: 12px; text-align: center; background: #f7faf5; }
+.website-import-counts dt { color: var(--muted); font-size: .6875rem; line-height: 1.5; }
+.website-import-counts dd { color: var(--emerald); font-size: 1.25rem; line-height: 1.5; font-weight: 550; }
+.website-import-rows { list-style: none; padding: 0; margin: 10px 0 0; }
+.website-import-rows > li { display: grid; grid-template-columns: 47px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.website-import-line, .website-import-status { font-size: .6875rem; line-height: 1.7; color: var(--muted); }
+.website-import-rows strong { display: block; color: var(--ink); font-size: .8125rem; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
+.website-import-rows p { color: var(--muted); font-size: .6875rem; line-height: 1.6; margin-top: 2px; }
+.website-import-status { border-radius: 6px; padding: 2px 7px; color: #3c7656; background: #eaf4ec; white-space: nowrap; }
+.website-import-rows [data-status="invalid"] .website-import-status { color: #9c594d; background: #faf0ec; }
+.website-import-rows [data-status="duplicate"] .website-import-status { color: #807565; background: #f3f1eb; }
+.website-import-rows [data-status="protected"] .website-import-status { color: #587591; background: #edf3f7; }
+@media (min-width: 1001px) and (max-height: 960px) {
+  .web-filter-page .website-rules { --website-row-size: 64px; }
+  .web-filter-page .website-rule { padding-block: 9px; }
+}
+@media (max-width: 600px) {
+  .website-list-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .website-list-actions { display: contents; }
+  .website-list-actions .settings-count { grid-column: 2; grid-row: 1; }
+  .website-import-toolbar { grid-column: 1 / -1; gap: 6px; }
+  .website-import-toolbar .og-button { min-height: 30px; padding: 4px 9px; font-size: .6875rem; }
+  .website-import-content { gap: 12px; }
+  .website-import-guidance { padding: 10px 12px; }
+  .website-import-counts { gap: 5px; }
+  .website-import-counts > div { padding: 7px 4px; }
+  .website-import-counts dt { font-size: .625rem; }
+  .website-import-rows > li { grid-template-columns: 41px minmax(0, 1fr); gap: 3px 8px; }
+  .website-import-status { grid-column: 2; justify-self: start; }
+  .website-import-content .dialog-actions .og-button { min-height: 38px; font-size: .75rem; }
+}

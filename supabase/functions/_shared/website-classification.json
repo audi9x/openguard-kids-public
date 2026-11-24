@@ -1,0 +1,1936 @@
+{
+  "version": 2,
+  "curated_on": "2026-11-15",
+  "method": "Manually selected static public first-party domains, broad service-purpose categories. Reachability evidence is separate; DNS/HTTP success does not certify all content as child-safe.",
+  "categories": [
+    "education",
+    "entertainment",
+    "social",
+    "games",
+    "age-restricted",
+    "unclassified"
+  ],
+  "default_ages": {
+    "minimum": 6,
+    "maximum": 11,
+    "blocked_categories": [
+      "social",
+      "games",
+      "age-restricted",
+      "unclassified"
+    ],
+    "safe_search": true
+  },
+  "exemptions": {
+    "always_allowed": [
+      "tongdai111.vn"
+    ],
+    "school_domains": "Configured school hostname and its subdomains take priority; catalog is not a replacement for those exemptions."
+  },
+  "entries": [
+    {
+      "hostname": "hcmut.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hcmut.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "hcmus.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hcmus.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "hcmussh.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hcmussh.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uit.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uit.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "hcmiu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hcmiu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uel.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uel.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "vnuhcm.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnuhcm.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "hanu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hanu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "hust.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hust.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "neu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://neu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ftu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ftu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "hueuni.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hueuni.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "udn.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://udn.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ctu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ctu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "tnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://tnu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "dlu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://dlu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "qnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://qnu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "hcmue.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hcmue.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ou.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ou.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ueh.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ueh.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "tdtu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://tdtu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "duytan.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://duytan.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "phenikaa-uni.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://phenikaa-uni.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "nlu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://nlu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ptit.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ptit.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "epu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://epu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uet.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uet.vnu.edu.vn/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "mit.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mit.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "harvard.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://harvard.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "stanford.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://stanford.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "yale.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://yale.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "princeton.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://princeton.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "columbia.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://columbia.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "cornell.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://cornell.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "brown.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://brown.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "dartmouth.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://dartmouth.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "upenn.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://upenn.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "duke.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://duke.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "northwestern.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://northwestern.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uchicago.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uchicago.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "caltech.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://caltech.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "berkeley.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://berkeley.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ucla.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ucla.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ucsd.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ucsd.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uci.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uci.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ucdavis.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ucdavis.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ucsb.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ucsb.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "usc.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://usc.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "cmu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://cmu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "gatech.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://gatech.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "purdue.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://purdue.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "illinois.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://illinois.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "umich.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://umich.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "wisc.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://wisc.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "umn.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://umn.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "psu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://psu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "osu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://osu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "washington.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://washington.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uoregon.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uoregon.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "oregonstate.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://oregonstate.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "colorado.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://colorado.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "utah.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://utah.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "arizona.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://arizona.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "asu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://asu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "utexas.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://utexas.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "tamu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://tamu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "rice.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://rice.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "unc.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://unc.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ncsu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ncsu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "virginia.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://virginia.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "vt.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vt.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ufl.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ufl.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "fsu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://fsu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "miami.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://miami.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "bu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://bu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "bc.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://bc.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "northeastern.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://northeastern.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "tufts.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://tufts.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "nyu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://nyu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "rochester.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://rochester.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "rit.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://rit.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "rpi.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://rpi.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "jhu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://jhu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "georgetown.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://georgetown.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "gwu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://gwu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "nd.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://nd.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "vanderbilt.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vanderbilt.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "emory.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://emory.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "tulane.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://tulane.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "lsu.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://lsu.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "auburn.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://auburn.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "clemson.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://clemson.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uconn.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uconn.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "umass.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://umass.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "rutgers.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://rutgers.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "stonybrook.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://stonybrook.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "buffalo.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://buffalo.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "syracuse.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://syracuse.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "udel.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://udel.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "umd.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://umd.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ox.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ox.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "cam.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://cam.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "imperial.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://imperial.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ucl.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ucl.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ed.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ed.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "manchester.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://manchester.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "bristol.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://bristol.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "warwick.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://warwick.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "gla.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://gla.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "leeds.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://leeds.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "sheffield.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://sheffield.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "nottingham.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://nottingham.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "birmingham.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://birmingham.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "southampton.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://southampton.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "york.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://york.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "liverpool.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://liverpool.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "exeter.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://exeter.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "durham.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://durham.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "kcl.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://kcl.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "lse.ac.uk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://lse.ac.uk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "utoronto.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://utoronto.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ubc.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ubc.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "mcgill.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mcgill.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uwaterloo.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uwaterloo.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ualberta.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ualberta.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uottawa.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uottawa.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "queensu.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://queensu.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "mcmaster.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mcmaster.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uwo.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uwo.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uvic.ca",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uvic.ca/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "unimelb.edu.au",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://unimelb.edu.au/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "sydney.edu.au",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://sydney.edu.au/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "unsw.edu.au",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://unsw.edu.au/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "anu.edu.au",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://anu.edu.au/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "monash.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://monash.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uq.edu.au",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uq.edu.au/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "adelaide.edu.au",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://adelaide.edu.au/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "uwa.edu.au",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://uwa.edu.au/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "nus.edu.sg",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://nus.edu.sg/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "ntu.edu.sg",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://ntu.edu.sg/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "smu.edu.sg",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://smu.edu.sg/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "hku.hk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hku.hk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "cuhk.edu.hk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://cuhk.edu.hk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "hkust.edu.hk",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://hkust.edu.hk/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "u-tokyo.ac.jp",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://www.u-tokyo.ac.jp/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "kyoto-u.ac.jp",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://kyoto-u.ac.jp/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "kaist.ac.kr",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://kaist.ac.kr/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "snu.ac.kr",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://snu.ac.kr/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "khanacademy.org",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://khanacademy.org/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "wikipedia.org",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://wikipedia.org/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "britannica.com",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://britannica.com/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "code.org",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://code.org/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "scratch.mit.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://scratch.mit.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "coursera.org",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://coursera.org/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "edx.org",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://edx.org/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "duolingo.com",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://duolingo.com/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "openstax.org",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://openstax.org/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "gutenberg.org",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://gutenberg.org/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "archive.org",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://archive.org/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "loc.gov",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://loc.gov/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "si.edu",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://si.edu/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "nasa.gov",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://nasa.gov/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "esa.int",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://esa.int/",
+      "rationale": "Cổng trường/viện, thư viện hoặc dịch vụ học tập công khai; phân loại theo mục đích chính, không chứng nhận mọi trang con phù hợp trẻ em."
+    },
+    {
+      "hostname": "pbskids.org",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://pbskids.org/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "sesamestreet.org",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://sesamestreet.org/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "nick.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://nick.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "cartoonnetwork.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://cartoonnetwork.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "disney.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://disney.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "disneyjunior.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://disneyjunior.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "dreamworks.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://dreamworks.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "pixar.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://pixar.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "lego.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://lego.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "marvel.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://marvel.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "dc.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://dc.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "spotify.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://spotify.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "music.youtube.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://music.youtube.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "youtube.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://youtube.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "vimeo.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://vimeo.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "dailymotion.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://dailymotion.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "soundcloud.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://soundcloud.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "bandcamp.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://bandcamp.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "netflix.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://netflix.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "disneyplus.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://disneyplus.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "crunchyroll.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://crunchyroll.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "twitch.tv",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://twitch.tv/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "peacocktv.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://peacocktv.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "paramountplus.com",
+      "category": "entertainment",
+      "synthetic": false,
+      "source": "https://paramountplus.com/",
+      "rationale": "Nội dung nghe/xem, nhân vật hoặc sáng tạo giải trí; phụ huynh vẫn cần chọn nội dung phù hợp và SafeSearch không bảo đảm mọi nội dung."
+    },
+    {
+      "hostname": "facebook.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://facebook.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "instagram.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://instagram.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "tiktok.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://tiktok.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "snapchat.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://snapchat.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "reddit.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://reddit.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "discord.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://discord.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "pinterest.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://pinterest.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "tumblr.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://tumblr.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "linkedin.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://linkedin.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "x.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://x.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "threads.net",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://threads.net/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "bsky.app",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://bsky.app/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "mastodon.social",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://mastodon.social/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "quora.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://quora.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "medium.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://medium.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "whatsapp.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://whatsapp.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "telegram.org",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://telegram.org/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "signal.org",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://signal.org/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "line.me",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://line.me/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "viber.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://viber.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "zalo.me",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://zalo.me/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "wechat.com",
+      "category": "social",
+      "synthetic": false,
+      "source": "https://wechat.com/",
+      "rationale": "Mạng xã hội hoặc giao tiếp do người dùng tạo nội dung; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "roblox.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://roblox.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "minecraft.net",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://minecraft.net/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "crazygames.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://crazygames.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "poki.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://poki.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "coolmathgames.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://coolmathgames.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "chess.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://chess.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "lichess.org",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://lichess.org/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "itch.io",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://itch.io/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "steampowered.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://steampowered.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "gog.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://gog.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "epicgames.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://epicgames.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "ea.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://ea.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "ubisoft.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://ubisoft.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "nintendo.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://nintendo.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "playstation.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://playstation.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "xbox.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://xbox.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "riotgames.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://riotgames.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "leagueoflegends.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://leagueoflegends.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "valorant.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://valorant.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "fortnite.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://fortnite.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "runescape.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://runescape.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "jagex.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://jagex.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "blizzard.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://blizzard.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "battle.net",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://battle.net/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "king.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://king.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "supercell.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://supercell.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "nianticlabs.com",
+      "category": "games",
+      "synthetic": false,
+      "source": "https://nianticlabs.com/",
+      "rationale": "Trò chơi, cửa hàng hoặc nhà phát hành game; mặc định chặn với nhóm 6–11 tuổi."
+    },
+    {
+      "hostname": "paypal.com",
+      "category": "age-restricted",
+      "synthetic": false,
+      "source": "https://www.paypal.com/us/legalhub/paypal/useragreement-full",
+      "rationale": "Dịch vụ tài chính có yêu cầu tài khoản người trưởng thành theo nguồn first-party đã dẫn; không dùng website nội dung người lớn để kiểm thử."
+    },
+    {
+      "hostname": "coinbase.com",
+      "category": "age-restricted",
+      "synthetic": false,
+      "source": "https://www.coinbase.com/legal/user_agreement/united_states",
+      "rationale": "Dịch vụ tài chính có yêu cầu tài khoản người trưởng thành theo nguồn first-party đã dẫn; không dùng website nội dung người lớn để kiểm thử."
+    },
+    {
+      "hostname": "kraken.com",
+      "category": "age-restricted",
+      "synthetic": false,
+      "source": "https://support.kraken.com/articles/201352206-verification-level-requirements",
+      "rationale": "Dịch vụ tài chính có yêu cầu tài khoản người trưởng thành theo nguồn first-party đã dẫn; không dùng website nội dung người lớn để kiểm thử."
+    },
+    {
+      "hostname": "robinhood.com",
+      "category": "age-restricted",
+      "synthetic": false,
+      "source": "https://robinhood.com/us/en/support/articles/what-you-need-to-get-started/",
+      "rationale": "Dịch vụ tài chính có yêu cầu tài khoản người trưởng thành theo nguồn first-party đã dẫn; không dùng website nội dung người lớn để kiểm thử."
+    },
+    {
+      "hostname": "github.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://github.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "gitlab.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://gitlab.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "stackoverflow.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://stackoverflow.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "npmjs.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://npmjs.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "docker.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://docker.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "vercel.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://vercel.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "supabase.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://supabase.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "cloudflare.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://cloudflare.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "aws.amazon.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://aws.amazon.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "azure.microsoft.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://azure.microsoft.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "oracle.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://oracle.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "ibm.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://ibm.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "intel.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://intel.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "amd.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://amd.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "nvidia.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://nvidia.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "dell.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://dell.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "hp.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://hp.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "lenovo.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://lenovo.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "samsung.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://samsung.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "lg.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://lg.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "sony.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://sony.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "canon.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://canon.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "nikon.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://nikon.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "adobe.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://adobe.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "figma.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://figma.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "notion.so",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://notion.so/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "dropbox.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://dropbox.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "box.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://box.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "zoom.us",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://zoom.us/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "slack.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://slack.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    },
+    {
+      "hostname": "atlassian.com",
+      "category": "unclassified",
+      "synthetic": false,
+      "source": "https://atlassian.com/",
+      "rationale": "Website công nghệ/công cụ đa mục đích chưa gắn nhãn trẻ em; mặc định chặn, phụ huynh có thể cho phép riêng."
+    }
+  ]
+}

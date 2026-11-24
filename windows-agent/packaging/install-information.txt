@@ -1,0 +1,19 @@
+OpenGuard Kids — Công cụ đồng hành, không phải phần mềm theo dõi lén
+
+Bộ cài chung này dành cho Windows 10/11 x64 và cần quyền Administrator.
+Chỉ cài trên máy được phép quản lý. Trẻ dùng tài khoản Windows chuẩn, không thuộc Administrators.
+
+Sau khi cài:
+1. Đăng nhập tài khoản Windows của trẻ và mở OpenGuard Kids.
+2. Phụ huynh tạo mã 8 ký tự trong mục Gia đình và thiết bị trên Parent Dashboard.
+3. Nhập mã vào cửa sổ ghép đôi; mã có hạn 10 phút.
+4. Biểu tượng ở khay hệ thống cho biết Agent đang đồng hành. Nhấn để xem thời gian, quy tắc, báo cáo và gửi yêu cầu.
+5. Lọc DNS chỉ được bật khi phụ huynh chọn kết nối mạng trong mục Cấu hình và khôi phục DNS. Bộ cài không tự đổi DNS.
+
+Agent chỉ ghi tên ứng dụng, tên miền, thời lượng và dấu thời gian theo hợp đồng dữ liệu.
+Không ghi phím gõ, nội dung riêng tư, tiêu đề cửa sổ, URL đầy đủ hoặc ảnh màn hình.
+
+Gỡ bằng mục Gỡ OpenGuard Kids. Trình gỡ dừng Service/Tray, khôi phục DNS đã lưu rồi mới xóa định danh cục bộ của Agent.
+Nếu máy ngoại tuyến, phụ huynh nên gỡ thiết bị trên Parent Dashboard để thu hồi định danh phía máy chủ.
+
+Bản build học thuật hiện chưa được ký mã Authenticode. Windows SmartScreen có thể hiển thị cảnh báo nhà phát hành chưa xác định. Không coi bản này là phần mềm đã ký hoặc đã qua chứng nhận Defender/SmartScreen.

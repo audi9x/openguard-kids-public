@@ -1,0 +1,57 @@
+// Final legitimate login after the shared rate window expires naturally, then cleanup.
+import assert from 'node:assert/strict';
+import { readFile, writeFile, unlink } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+assert.equal(process.argv[2], '--authorize-fix3-production');
+const origin = 'https://mmt-ogk.vercel.app';
+const fixture = JSON.parse(await readFile('.tmp/fix3-browser-fixture.json', 'utf8'));
+const parent = fixture.parents[1];
+assert.match(parent.email, /^fix3-b-[a-f0-9-]+@example\.test$/);
+const checks = [];
+let cookie;
+const started = Date.now();
+try {
+  let response, value;
+  do {
+    response = await fetch(origin + '/api/auth/login', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: parent.email, password: parent.password }), signal: AbortSignal.timeout(20000) });
+    value = await response.json();
+    if (response.status !== 429 || value.error?.code !== 'rate_limited') break;
+    if (Date.now() - started > 330000) throw new Error('Normal IP window has not cleared within the expected observation period');
+    await new Promise(resolve => setTimeout(resolve, 30000));
+  } while (true);
+  assert.equal(response.status, 200);
+  assert.equal(value.user.id, parent.id);
+  const setCookie = response.headers.getSetCookie().join(';');
+  assert.match(setCookie, /HttpOnly/i);
+  assert.match(setCookie, /Secure/i);
+  assert.match(setCookie, /SameSite=Lax/i);
+  cookie = response.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+  checks.push({ name: 'Legitimate login succeeds after natural IP window expiry; secure cookie issued', passed: true, observation_seconds: Math.round((Date.now() - started) / 1000) });
+  const family = await fetch(origin + '/api/family', { headers: { Cookie: cookie } });
+  assert.equal(family.status, 200);
+  assert.equal((await family.json()).parent.id, parent.id);
+  checks.push({ name: 'Existing real family session works after the final Backend deploy', passed: true });
+  const page = await fetch(origin + '/parent/web-filter');
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  const cssPath = html.match(/href="([^\"]*\/assets\/index-[^\"]+\.css)"/)?.[1];
+  assert.ok(cssPath, 'Production HTML must reference its generated stylesheet');
+  const css = await fetch(new URL(cssPath, origin));
+  assert.equal(css.status, 200);
+  const stylesheet = await css.text();
+  assert.ok(stylesheet.includes('--og-field-focus') && stylesheet.includes('.lq-text-field__control:focus-within'));
+  const release = await (await fetch(origin + '/agent-release.json')).json();
+  assert.equal(release.sha256, 'dc4ba5eca38db9676d61b65565df3c34f9311647196b578a8026487d49b1c804');
+  assert.equal(release.code_signing, 'unsigned');
+  checks.push({ name: 'Final SPA/focus CSS and unchanged unsigned Agent release metadata remain available', passed: true, css_path: cssPath });
+  const cleanup = spawnSync(process.execPath, ['scripts/test-fix3-production.mjs', '--authorize-fix3-production', 'cleanup'], { encoding: 'utf8', timeout: 120000 });
+  assert.equal(cleanup.status, 0, 'Exact fixture cleanup did not complete; private retry state retained');
+  const replay = await fetch(origin + '/api/family', { headers: { Cookie: cookie } });
+  assert.equal(replay.status, 401);
+  checks.push({ name: 'Exact fixture cleanup completed; its prior cookie is no longer accepted', passed: true });
+  await unlink('.tmp/fix3-cloud-api-keys.json');
+  checks.push({ name: 'Temporary Cloud API-key copy removed; production keys were not changed', passed: true });
+} catch (error) { checks.push({ name: 'Final Production smoke', passed: false, error_type: error.name, message: String(error.message).slice(0, 180) }); }
+await writeFile('docs/testing/fix3-final-smoke.json', JSON.stringify({ checked_at: new Date().toISOString(), target: origin, checks, rate_counter_reset: false }, null, 2));
+console.log('Final smoke: ' + checks.filter(row => row.passed).length + '/' + checks.length);
+process.exitCode = checks.every(row => row.passed) ? 0 : 1;

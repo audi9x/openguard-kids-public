@@ -1,0 +1,1207 @@
+{
+  "version": 1,
+  "verified_on": "2026-11-14",
+  "purpose": "Lab classification infrastructure fixture. Twenty institutional education hostnames verified from official university directories and 180 neutral reserved synthetic hostnames. This is not a curated real-domain content classifier and is never loaded silently into a live policy.",
+  "entries": [
+    {
+      "hostname": "hcmut.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "hcmus.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "hcmussh.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "uit.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "hcmiu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "uel.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "uhsvnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "agu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "hcmier.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "ptnk.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://mooc.vnuhcm.edu.vn/clients"
+    },
+    {
+      "hostname": "hus.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "ussh.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "ulis.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "uet.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "ueb.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "education.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "vju.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "ump.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "law.vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "vnu.edu.vn",
+      "category": "education",
+      "synthetic": false,
+      "source": "https://vnu.edu.vn/"
+    },
+    {
+      "hostname": "fixture-000.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-001.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-002.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-003.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-004.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-005.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-006.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-007.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-008.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-009.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-010.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-011.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-012.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-013.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-014.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-015.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-016.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-017.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-018.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-019.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-020.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-021.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-022.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-023.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-024.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-025.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-026.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-027.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-028.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-029.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-030.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-031.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-032.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-033.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-034.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-035.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-036.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-037.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-038.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-039.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-040.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-041.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-042.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-043.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-044.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-045.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-046.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-047.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-048.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-049.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-050.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-051.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-052.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-053.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-054.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-055.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-056.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-057.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-058.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-059.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-060.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-061.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-062.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-063.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-064.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-065.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-066.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-067.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-068.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-069.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-070.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-071.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-072.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-073.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-074.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-075.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-076.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-077.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-078.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-079.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-080.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-081.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-082.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-083.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-084.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-085.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-086.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-087.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-088.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-089.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-090.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-091.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-092.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-093.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-094.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-095.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-096.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-097.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-098.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-099.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-100.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-101.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-102.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-103.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-104.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-105.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-106.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-107.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-108.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-109.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-110.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-111.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-112.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-113.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-114.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-115.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-116.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-117.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-118.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-119.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-120.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-121.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-122.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-123.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-124.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-125.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-126.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-127.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-128.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-129.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-130.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-131.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-132.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-133.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-134.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-135.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-136.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-137.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-138.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-139.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-140.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-141.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-142.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-143.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-144.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-145.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-146.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-147.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-148.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-149.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-150.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-151.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-152.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-153.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-154.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-155.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-156.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-157.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-158.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-159.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-160.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-161.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-162.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-163.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-164.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-165.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-166.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-167.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-168.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-169.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-170.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-171.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-172.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-173.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-174.example.net",
+      "category": "education",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-175.example.net",
+      "category": "entertainment",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-176.example.net",
+      "category": "social",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-177.example.net",
+      "category": "games",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-178.example.net",
+      "category": "age-restricted",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    },
+    {
+      "hostname": "fixture-179.example.net",
+      "category": "unclassified",
+      "synthetic": true,
+      "source": "Reserved example.net namespace for controlled lab fixtures"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+/* A field has one focus boundary: its glass control, or the native field itself. */
+.og-theme { --og-field-focus: #248c70; --og-field-error-focus: #a86454; }
+
+/* The editable surface must share the glass control's geometry, including
+   textarea and autofill painting. Tailwind's reset otherwise leaves it square. */
+.og-theme .lq-text-field__control > :is(input, textarea) {
+  border-radius: inherit;
+}
+
+.og-theme :is(input, select, textarea):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(.lq-text-field__control > *):focus {
+  border-color: var(--og-field-focus);
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--og-field-focus);
+}
+
+.og-theme .lq-text-field__control:focus-within {
+  border-color: var(--og-field-focus);
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--og-field-focus);
+}
+
+/* The wrapper above owns focus. Do not paint a second rectangle around its input. */
+.og-theme .lq-text-field__control > :is(input, textarea):is(:focus, :focus-visible) {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.og-theme :is(input, select, textarea):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(.lq-text-field__control > *):is([aria-invalid='true'], :user-invalid):focus {
+  border-color: var(--og-field-error-focus);
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--og-field-error-focus);
+}
+
+.og-theme .lq-text-field__control:focus-within:has(> :is(input, textarea):is([aria-invalid='true'], :user-invalid)) {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--og-field-error-focus);
+}
+
+.og-theme .lq-text-field__control > :is(input, textarea):-webkit-autofill { border-radius: inherit; }
+
+/* Sliders retain their component's thumb indicator, without outlining its hidden input. */
+.og-theme .lq-slider__thumb:has(:focus-visible) { outline: 2px solid var(--og-field-focus); outline-offset: 3px; }
+.og-theme .lq-slider__thumb input:focus-visible { outline: 0; box-shadow: none; }
+
+.og-theme .lq-text-field__control:has(> :is(input, textarea):disabled) {
+  outline: 0;
+  box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  .og-theme.og-theme :is(input, select, textarea):not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(.lq-text-field__control > *):focus,
+  .og-theme.og-theme .lq-text-field__control:focus-within {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+    box-shadow: none;
+  }
+  .og-theme .lq-text-field__control > :is(input, textarea):is(:focus, :focus-visible) {
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+  }
+}
