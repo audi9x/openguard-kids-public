@@ -7,6 +7,7 @@ from unittest.mock import patch
 import copy
 import hashlib
 import json
+import random
 import socket
 import ssl
 import threading
@@ -101,6 +102,47 @@ class PolicyTests(TestCase):
         with self.assertRaises(ValueError):
             make_event(DEVICE, CHILD, policy().policy_id, "typed_text", "secret")
 
+    def test_approved_www_alias_requires_registered_root_and_subdomain_scope(self):
+        document = policy().document
+        document["web"]["blockedCategories"] = ["social"]
+        document["web"]["classification"] = [
+            {"hostname": name, "category": "social"}
+            for name in ("example.net", "otherexample.net", "www.lesson.example.net")
+        ]
+        document["web"]["approvedDomains"] = ["example.net", "lesson.example.net"]
+        current = policy(document)
+        self.assertTrue(domain_decision(current, "WWW.Example.NET.", NOW).allowed)
+        self.assertTrue(domain_decision(current, "lesson.example.net", NOW).allowed)
+        for name in ("help.example.net", "www.lesson.example.net", "www.otherexample.net"):
+            with self.subTest(hostname=name):
+                self.assertFalse(domain_decision(current, name, NOW).allowed)
+        document["web"]["includeSubdomains"] = False
+        exact = policy(document)
+        self.assertTrue(domain_decision(exact, "example.net", NOW).allowed)
+        self.assertFalse(domain_decision(exact, "www.example.net", NOW).allowed)
+
+    def test_emergency_domains_override_conflicting_rules_and_categories(self):
+        domains = ("canhsatpccc.bocongan.gov.vn", "vmrcc.gov.vn", "tongdai111.vn")
+        document = policy().document
+        web = document["web"]
+        web["blockedCategories"] = ["unclassified", "games"]
+        web["rules"] = [{"hostname": name, "enabled": True}
+                        for name in (*domains, "www.vmrcc.gov.vn", "vmrcc.gov.vn.example.org")]
+        web["classification"] = [{"hostname": name, "category": "games"} for name in domains]
+        current = policy(document)
+        for name in domains:
+            with self.subTest(domain=name):
+                self.assertTrue(domain_decision(current, name, NOW).allowed)
+                self.assertTrue(domain_decision(current, "www." + name, NOW).allowed)
+        self.assertFalse(domain_decision(current, "vmrcc.gov.vn.example.org", NOW).allowed)
+
+    def test_dns_uses_current_private_suffixes_and_excludes_reverse_lookups(self):
+        self.assertEqual(make_event(DEVICE, CHILD, policy().policy_id, "domain_query",
+                                    "www.school-demo.vercel.app")["subject"], "school-demo.vercel.app")
+        for subject in ("jail.local", "vercel.app", "1.0.0.127.in-addr.arpa", "127.0.0.1"):
+            with self.subTest(subject=subject), self.assertRaises(ValueError):
+                make_event(DEVICE, CHILD, policy().policy_id, "domain_query", subject)
+
     def test_transport_configuration(self):
         for origin in ["http://example.com", "http://127.0.0.2.evil.example", "ftp://127.0.0.1"]:
             with self.assertRaises(ValueError):
@@ -194,6 +236,32 @@ class CacheTests(TestCase):
         self.cache.finish_purge()
         self.assertIsNone(self.cache.get("credentials"))
 
+    def test_isolates_invalid_legacy_row_without_losing_valid_events(self):
+        valid = [make_event(DEVICE, CHILD, policy().policy_id, "app_stop", name, 5, NOW)
+                 for name in ("notepad.exe", "chrome.exe")]
+        invalid = dict(valid[0], type="domain_query", subject="unregistered.internal")
+        for event in (valid[0], invalid, valid[1]):
+            self.cache.enqueue(event, 0)
+        original = self.cache.batch(0)
+        self.assertEqual(self.cache.isolate_rejected_batch(original["batch_id"], "invalid_event_subject"), 3)
+        new_batch = self.cache.batch(0)
+        self.cache.close()
+        self.cache = Cache(self.path, bytes(range(32)))
+        self.assertEqual(new_batch, self.cache.batch(0))
+        delivered = []
+        while batch := self.cache.batch(0):
+            self.assertNotEqual(batch["batch_id"], original["batch_id"])
+            if invalid in batch["events"]:
+                self.cache.isolate_rejected_batch(batch["batch_id"], "invalid_event_subject")
+            else:
+                delivered.extend(batch["events"])
+                self.cache.acknowledge_batch(batch["batch_id"])
+        self.assertCountEqual(delivered, valid)
+        self.assertEqual(self.cache.db.execute("SELECT reason FROM rejected_events").fetchall(), [("invalid_event_subject",)])
+        self.assertNotIn(b"unregistered.internal", self.path.read_bytes())
+        self.cache.retain(NOW + timedelta(days=91))
+        self.assertEqual(self.cache.db.execute("SELECT count(*) FROM rejected_events").fetchone()[0], 0)
+
     def test_retention_preserves_stable_batch_contents(self):
         recent = make_event(DEVICE, CHILD, policy().policy_id, "app_stop", "word", 3, NOW)
         old = make_event(DEVICE, CHILD, policy().policy_id, "app_stop", "word", 3, NOW - timedelta(days=91))
@@ -203,19 +271,30 @@ class CacheTests(TestCase):
         self.cache.retain(NOW)
         self.assertIsNone(self.cache.batch(0), "Mixed old batches are discarded atomically so retry bytes cannot change.")
 
+    def test_recent_upload_continues_without_changing_the_assigned_backlog_batch(self):
+        old = make_event(DEVICE, CHILD, policy().policy_id, "app_stop", "word.exe", 7, NOW - timedelta(days=1))
+        new = make_event(DEVICE, CHILD, policy().policy_id, "app_stop", "notepad.exe", 15, NOW)
+        self.cache.enqueue(old, 0)
+        backlog = self.cache.batch(0)
+        self.cache.enqueue(new, 0)
+        current = self.cache.batch(0, since=NOW - timedelta(hours=1))
+        self.assertEqual(current["events"], [new])
+        self.assertNotEqual(current["batch_id"], backlog["batch_id"])
+        self.assertEqual(self.cache.batch(0), backlog)
+        self.assertEqual(self.cache.batch(0, since=NOW - timedelta(hours=1)), current)
+
 
 class DNSNetworkTests(TestCase):
     @staticmethod
     def isolated_proxy(resolver):
-        # UDP port=0 does not reserve the corresponding TCP port. On Windows,
-        # Hyper-V/excluded TCP ranges can reject that otherwise-free UDP choice.
-        # Retry fixture allocation only; never relax an actual DNS assertion or
-        # change production port-53 behavior.
-        for attempt in range(10):
+        # Automatic ports allocated by one protocol may be reserved for
+        # another. Try independent test ports and let the proxy bind all four.
+        for attempt in range(20):
             try:
-                return DNSProxy(resolver, port=0)
+                return DNSProxy(resolver, port=random.randrange(20000, 45000))
             except OSError as error:
-                if getattr(error, "winerror", None) not in (10013, 10048) or attempt == 9:
+                code = getattr(error, "winerror", None) or error.errno
+                if code not in (13, 48, 98, 10013, 10048) or attempt == 19:
                     raise
 
     def setUp(self):
@@ -339,7 +418,9 @@ class WindowsBoundaryTests(TestCase):
             with patch("ogk_agent.windows.require_administrator"), patch.object(adapters, "check_proxy_listener"), patch.object(adapters, "_powershell", side_effect=invoke):
                 with self.assertRaises(OSError):
                     adapters.enable([9])
-            self.assertTrue(any("ResetServerAddresses" in script for script in calls))
+            # The simulated failure occurred before any DNS write, so there
+            # is nothing to reset after re-reading the original binding.
+            self.assertFalse(any("ResetServerAddresses" in script for script in calls))
             self.assertFalse(adapters.snapshot.exists())
 
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 
 // Functional/DOM checks only. This script never takes screenshots or writes
 // hidden application state; all demo mutations below happen through the UI.
@@ -32,18 +33,23 @@ function watch(page) {
 }
 async function context(viewport) {
   const created = await browser.newContext({ viewport, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+  await created.route('**/api/auth/session', route => route.fulfill({
+    status: 401,
+    json: { error: { code: 'session_required' } },
+  }));
   contexts.push(created);
   return created;
 }
 async function go(page, path) {
-  const response = await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+  const navigation = { waitUntil: 'domcontentloaded', timeout: 20_000 };
+  const response = await page.goto(`${baseURL}${path}`, navigation);
   assert.ok(response?.ok(), `${path}: HTTP ${response?.status()}`);
   if (path.startsWith('/parent')) {
     await page.waitForFunction(() => location.pathname === '/login' || !!document.querySelector('.parent-app'));
     if (new URL(page.url()).pathname === '/login') {
       await page.getByRole('button', { name: 'Xem bản demo', exact: true }).click();
       await page.waitForURL('**/parent/overview');
-      if (path !== '/parent/overview') await page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' });
+      if (path !== '/parent/overview') await page.goto(`${baseURL}${path}`, navigation);
     }
   }
   await (path.startsWith('/parent') ? page.locator('.parent-app').getByRole('heading', { level: 1 }) : page.getByRole('heading', { level: 1 })).waitFor();
@@ -192,7 +198,7 @@ try {
     await openDialog(parent).getByRole('button', { name: 'Đóng', exact: true }).click();
   });
 
-  await run('Remote controls: confirm/cancel lock, unlock, pause, resume and break', async () => {
+  await run('Remote controls: confirm/cancel lock, unlock, and hide unsupported actions', async () => {
     await go(parent, '/parent/remote');
     await parent.getByRole('button', { name: 'Khóa máy', exact: true }).click();
     await openDialog(parent).getByRole('button', { name: 'Hủy', exact: true }).click();
@@ -203,15 +209,7 @@ try {
     await visible(parent.getByText('Đã khóa', { exact: true }));
     await confirm(parent, 'Mở khóa', 'Mở khóa máy');
     await waitState(parent, state => !state.device.locked);
-    await confirm(parent, 'Tạm dừng giới hạn');
-    await waitState(parent, state => state.device.paused);
-    await confirm(parent, 'Tiếp tục áp dụng');
-    await waitState(parent, state => !state.device.paused);
-    await confirm(parent, 'Nghỉ 15 phút', 'Cho nghỉ 15 phút');
-    const onBreak = await waitState(parent, state => !!state.device.breakUntil);
-    assert.ok(Date.parse(onBreak.device.breakUntil) > Date.now());
-    await confirm(parent, 'Kết thúc nghỉ', 'Kết thúc giờ nghỉ');
-    await waitState(parent, state => state.device.breakUntil === null);
+    assert.equal(await parent.getByRole('button', { name: /Tạm dừng giới hạn|Nghỉ 15 phút/ }).count(), 0);
   });
 
   await run('Profile: cancel, save, preference and reload persistence', async () => {
@@ -445,8 +443,9 @@ try {
   console.log(`FATAL ${error.message}`);
 } finally {
   await browser.close();
-  await mkdir('ui-review', { recursive: true });
-  await writeFile('ui-review/functional-validation.json', JSON.stringify(report, null, 2));
+  const resultPath = process.env.UI_RESULT_PATH || 'ui-review/functional-validation.json';
+  await mkdir(dirname(resultPath), { recursive: true });
+  await writeFile(resultPath, JSON.stringify(report, null, 2));
 }
 
 const failed = report.fatal || report.functional.some(item => !item.passed) || report.responsive.some(item => !item.passed) || report.runtimeErrors.length;

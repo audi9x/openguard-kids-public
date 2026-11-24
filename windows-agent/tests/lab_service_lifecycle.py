@@ -21,12 +21,15 @@ def main():
         raise RuntimeError('Explicit elevated host lab required')
     from ogk_agent.config import Config, default_data_dir
     from ogk_agent.ipc import request
-    from host_lab_session import account
+    from host_lab_session import account, require_primary_child_session
     import win32serviceutil
     import win32service
     config = Config.read(default_data_dir() / 'config.json')
     if config.child_sid != account()['sid'] or (default_data_dir() / 'dns-adapters.json').exists():
         raise RuntimeError('Only the exact disposable installed Agent with no DNS mutation may be tested')
+    if args.action == 'restart':
+        # Refuse secondary RunAs before touching either SCM stop or start.
+        require_primary_child_session(config.child_sid)
     report = {'checked_at': datetime.now(timezone.utc).isoformat(), 'action': args.action,
               'scope': 'Actual installed Service and authenticated standard-user Tray; no OS reboot or forced crash', 'checks': []}
     stage = 'read initial status'

@@ -1,7 +1,10 @@
 """Explicit lab only: pair the installed Agent and launch its real standard-user Tray.
 
 Requires elevation and the DPAPI-protected disposable account created by
-prepare_host_lab.py. It never changes adapter DNS or locks the desktop itself.
+prepare_host_lab.py. A start is permitted only in that child's actual WTS
+interactive session. Secondary RunAs on another user's desktop is refused
+before any desktop ACL, service or process action. Management may enforce its
+policy after a separately authorized start; do not run deferred lock tests.
 """
 
 from pathlib import Path
@@ -22,6 +25,12 @@ sys.path.insert(0, str(ROOT / "windows-agent"))
 def account():
     import win32crypt
     return json.loads(win32crypt.CryptUnprotectData((ROOT / ".tmp/host-lab-credentials.dpapi").read_bytes(), None, None, None, 0)[1])
+
+
+def require_primary_child_session(child_sid):
+    from ogk_agent.windows import primary_session_sid
+    if primary_session_sid(os.getpid()) != child_sid:
+        raise RuntimeError("Unsafe lab start refused: use the enrolled child's real interactive Windows sign-in. Secondary RunAs on another user's desktop is not permitted.")
 
 
 def desktop_access(child_sid, restore=False):
@@ -125,6 +134,7 @@ def main():
                 raise RuntimeError("Installed enrollment CLI failed")
             report["paired_standard_user"] = True
         elif args.action == "start":
+            require_primary_child_session(info["sid"])
             desktop_access(info["sid"])
             import win32serviceutil
             try:

@@ -99,7 +99,7 @@ def main():
             upstream.start()
             upstream_address = ("127.0.0.1", upstream.port)
         resolver = EvidenceResolver(lambda: make_policy(education), upstream_address,
-                                    on_query=lambda name, allowed, reason: notices.append({"name": name, "allowed": allowed, "reason": reason}), timeout=3)
+                                    on_query=lambda name, allowed, reason, policy: notices.append({"name": name, "allowed": allowed, "reason": reason}), timeout=3)
         proxy = DNSProxy(resolver, port=53 if args.port53 else args.port)
         proxy.start()
         def query(name, tcp=False, qtype="A", host="127.0.0.1"):
