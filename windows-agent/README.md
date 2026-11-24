@@ -1,12 +1,12 @@
 # OpenGuard Kids Windows Agent
 
-Agent Python 3.11+ cho Windows 10/11 x64. Service đọc chính sách đã ký, đếm thời gian, kiểm soát ứng dụng thuộc tài khoản trẻ đã ghép đôi, chạy DNS proxy và đồng bộ Supabase. Tray hiển thị trong phiên người dùng, cung cấp trạng thái idle/khóa, thông báo lý do, thực hiện LockWorkStation và mở giao diện React Child qua bridge cục bộ.
+Agent Python 3.11+ cho Windows 10/11 x64. Service đọc chính sách đã ký, đếm thời gian, kiểm soát ứng dụng thuộc tài khoản trẻ đã ghép đôi, chạy DNS Proxy và đồng bộ Supabase. Session Worker phụ trách quan sát phiên và khóa Windows cho đúng tài khoản trẻ. Tray hiển thị trạng thái, thông báo và mở giao diện React Child qua bridge cục bộ.
 
 ## Bộ cài Windows chung
 
 Mã build và hướng dẫn tại [packaging/README.md](packaging/README.md). Bộ cài `dist/0.1.0/OpenGuardKids-Setup.exe` dùng chung cho mọi phụ huynh; checksum và trạng thái kiểm thử đi kèm `release-manifest.json`. Không nhúng mã ghép, token phụ huynh, service-role key hoặc private key. Bản hiện tại chưa được ký mã; không coi chữ ký hợp lệ của compiler Inno Setup là chữ ký của sản phẩm.
 
-Cài bằng quyền Administrator, sau đó mở OpenGuard Kids trong tài khoản Windows chuẩn của trẻ. Cửa sổ ghép nhận mã 8 ký tự có hạn 10 phút từ Parent Dashboard. Service không quản lý khi chưa ghép hoặc không có Tray được xác thực. Bộ cài không tự đổi DNS: dùng mục **Cấu hình và khôi phục DNS** để chọn adapter phù hợp sau khi Agent/Tray hoạt động.
+Cài bằng quyền Administrator, sau đó mở OpenGuard Kids trong tài khoản Windows chuẩn của trẻ. Cửa sổ ghép nhận mã 8 ký tự có hạn 10 phút từ Parent Dashboard. Chọn lọc website toàn Windows trong installer hoặc mục **Cấu hình và khôi phục DNS**. DNS có hiệu lực sau khi ghép và kiểm tra đường phân giải. Hạn mức và quy tắc ứng dụng tiếp tục yêu cầu phiên trẻ và Tray đã xác thực.
 
 Gỡ bằng mục **Gỡ OpenGuard Kids** trong Start Menu hoặc Windows Apps. Trình gỡ dừng Service/Tray, khôi phục snapshot DNS trước khi xóa cấu hình/DPAPI/cache. Nếu khôi phục DNS lỗi, trình gỡ giữ các tệp để có thể sửa và thử lại. Offline uninstall xóa bí mật cục bộ; phụ huynh nên gỡ thiết bị trên Dashboard để thu hồi quyền phía máy chủ.
 
@@ -43,16 +43,15 @@ Trong phiên của chính tài khoản trẻ, chạy Tray bằng Python trong th
 
 Biểu tượng hiện trong notification area và thông báo lúc khởi động. Nhấn biểu tượng để mở http://127.0.0.1:8766/child?agent=1. Bridge phục vụ riêng Child/assets và chuyển các thao tác Child tới named pipe có ACL cho SID đã ghép. Cookie HttpOnly/SameSite=Strict và CSRF bảo vệ thao tác ghi. Device JWT và refresh token nằm trong cache được bảo vệ, không đưa cho React.
 
-Chỉ sau khi Agent và Tray hiển thị khỏe mạnh, quản trị viên chọn chính xác interface cần dùng DNS proxy.
+Quản trị viên có thể bật hoặc tắt lọc DNS cấp máy. Các lệnh này chỉ dùng trên máy thử được phép thay cài đặt mạng.
 
 ~~~powershell
-Get-NetAdapter
-.venv\Scripts\python.exe -m ogk_agent dns-enable --interface-index 9
+.venv\Scripts\python.exe -m ogk_agent dns-enable
 # Khôi phục khi dừng thử hoặc xử lý sự cố
 .venv\Scripts\python.exe -m ogk_agent dns-restore
 ~~~
 
-Proxy nghe UDP/TCP trên 127.0.0.1:53 và ::1:53. Cấu hình gốc IPv4/IPv6, bao gồm nguồn DHCP/static, được ghi trước khi thay đổi. Lỗi khởi động, lỗi proxy, mất Tray hoặc dừng runtime đều gọi khôi phục. Sau sự cố nguồn điện, chạy lệnh khôi phục nếu snapshot còn tồn tại. Cơ chế adapter cần được nghiệm thu trên máy lab trước sử dụng.
+Proxy nghe UDP/TCP trên `127.0.0.1:53` và `::1:53`. Service lưu cấu hình gốc trước khi đổi DNS của các adapter đủ điều kiện. Lỗi Proxy, tạm dừng bằng quyền Admin hoặc dừng Service kích hoạt khôi phục DNS. Lọc DNS vẫn chạy khi mất Tray hoặc khi trẻ đăng xuất. VPN, DNS tĩnh chưa xác định quyền sở hữu và Secure DNS cần đánh giá riêng trong [kịch bản nghiệm thu](../docs/testing/agent-0.1.8-machine-dns.md).
 
 ## Cài Windows Service
 
@@ -70,7 +69,7 @@ Proxy nghe UDP/TCP trên 127.0.0.1:53 và ::1:53. Cấu hình gốc IPv4/IPv6, b
 .venv\Scripts\python.exe -m ogk_agent service remove
 ~~~
 
-SCM Recovery được cấu hình restart sau 60/120/300 giây. Task Tray dùng interactive token của SID trẻ và quyền thấp nhất. Service LocalSystem chỉ giao tiếp qua named pipe, không gọi API desktop. Windows không hỗ trợ mở khóa đăng nhập bằng lệnh thông thường. Lệnh mở khóa ở đây bỏ hạn chế OpenGuard và yêu cầu người dùng đăng nhập Windows như bình thường.
+SCM Recovery được cấu hình thử khởi động lại sau 1, 10 và 30 giây. Task Tray dùng interactive token của SID trẻ và quyền thấp nhất. Service LocalSystem giao tiếp với các tiến trình phiên qua named pipe. Lệnh mở khóa của OpenGuard bỏ hạn chế do Agent áp dụng. Người dùng đăng nhập Windows như bình thường.
 
 ## Chính sách và dữ liệu
 

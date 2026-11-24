@@ -12,6 +12,8 @@ Các trường dưới đây có trong schema hoặc giao thức hiện tại. T
 | Profile: ID, tên AES-GCM, vai trò, thời điểm tạo | Nhận diện phụ huynh đã đăng nhập | Đến khi xóa tài khoản Auth tương ứng | Backend giải mã tên cho tài khoản đó; role admin không tự cấp quyền đọc gia đình khác |
 | Child: ID, parent_id, tên AES-GCM, tuổi, thời điểm tạo | Tách hồ sơ và chính sách từng trẻ | Đến khi yêu cầu xóa; giữ trạng thái tối thiểu trong lúc chờ Agent xác nhận | Phụ huynh sở hữu và Backend; child-view chỉ dữ liệu thuộc trẻ của thiết bị đã ghép |
 | Device: ID, child_id, tên AES-GCM, fingerprint hash, heartbeat, thời lượng, quota, phiên bản và trạng thái khóa/thu hồi | Ghép đúng thiết bị, đồng bộ và hiển thị trạng thái | Đến khi xóa trẻ; sau purge ACK, tên/fingerprint/bí mật phục hồi được xóa khỏi bản ghi thiết bị | Parent sở hữu và device theo RLS; fingerprint hash và thông tin định danh Auth không trả qua family API |
+| `devices.runtime_status`, `devices.runtime_status_at`: trạng thái DNS, cờ tương thích thu thập website, phiên bản quy tắc trình duyệt cũ và thời điểm báo | Hiển thị trạng thái gần nhất của thiết bị. Agent hiện báo thu thập website là `false` và phiên bản trình duyệt là `null` | Ghi đè khi thiết bị báo lại, đi theo vòng đời bản ghi thiết bị | Backend, phụ huynh sở hữu và thiết bị đã xác thực trong phạm vi API/RLS |
+| Sự kiện `website_usage` lịch sử: bảy trường của bảng sự kiện | Giữ dữ liệu thời lượng đã có từ phiên bản cũ trong thời hạn đã công bố | Tối đa 90 ngày hoặc đến khi xóa dữ liệu trẻ | Phụ huynh sở hữu và child-view của chính trẻ |
 | Policy: document, phiên bản, payload, chữ ký và public key | Áp dụng và kiểm tra toàn vẹn quy tắc | Đến khi xóa trẻ; không thuộc job xóa event 90 ngày | Parent sở hữu và child-view của trẻ; payload có tên người đặt luật để giải thích cho con |
 | File import CSV/TXT và preview trong bộ nhớ trình duyệt: dòng, hostname, trạng thái hợp lệ/trùng/lỗi/miễn chặn | Cho Parent kiểm tra trước khi xác nhận; loại đường dẫn/query của URL, giữ hostname đã chuẩn hóa | File/preview chỉ trong bộ nhớ khi dialog mở; chỉ hostname đã xác nhận được lưu trong policy theo thời hạn policy | Người thao tác trên phiên trình duyệt; Backend chỉ nhận policy của Parent sở hữu, không nhận file hoặc URL đầy đủ; nội dung file không ghi vào log |
 | Request: loại, phút/app/domain, lời nhắn AES-GCM, trạng thái, người và thời điểm quyết định | Ghi nhận tiếng nói và phản hồi cho trẻ | Yêu cầu đã xử lý: 90 ngày; yêu cầu đang chờ: đến khi xử lý hoặc xóa trẻ | Parent sở hữu; device của trẻ xem qua API được xác thực |
@@ -50,7 +52,8 @@ Agent chỉ áp dụng cho SID Windows đã được ghép và công khai bằng
 | Batch: id, generation; command receipt: id, status, encrypted result | Retry batch nguyên nội dung và không cộng grant hai lần | Batch đến khi ACK/retention; command receipt đến purge/gỡ, chưa có job90 ngày riêng cho receipt | Service; Child chỉ thấy trạng thái/thông báo phù hợp |
 | Request outbox: id, created_at, state, encrypted payload và error_code | Lưu yêu cầu trước khi gửi, retry cùng UUID và hiển thị queued/failed trung thực | Đến khi server ACK, retention90 ngày hoặc purge/gỡ | Service và Child đã xác thực qua bridge; note vẫn mã hóa trên đĩa |
 | Child reports/audit/requests cache mã hóa | Cho trẻ đọc số liệu và phản hồi gần nhất khi mạng lỗi | Bị thay khi đồng bộ, xóa purge/gỡ; source chưa có TTL90 ngày riêng cho bản snapshot cache | Service và đúng SID trẻ qua bridge; không phải API công khai cho mọi tài khoản Windows |
-| Notice history trong RAM: id, title, message, created_at | Giải thích quota/app/web và phản hồi Parent | Tối đa50 mục, mất khi Service restart/purge | Tray và Child đã xác thực; không chứa access/refresh token |
+| Notice history trong RAM: id, title, message, created_at và tên miền đăng ký cho lượt chặn website | Giải thích quota, ứng dụng, website và phản hồi Parent. DNS bị từ chối xuất hiện trong Child UI để trẻ xem lý do, người đặt quy tắc và gửi yêu cầu xem xét | Tối đa 50 mục, mất khi Service restart hoặc purge | Tray và Child đã xác thực. Lượt chặn DNS chỉ xuất hiện trong Child UI |
+| Sự kiện bị API từ chối: ID, thời điểm, mã lỗi và payload mã hóa | Cô lập bản ghi không hợp lệ để các sự kiện hợp lệ còn lại tiếp tục đồng bộ | Tối đa 90 ngày kể từ thời điểm sự kiện hoặc đến khi purge | Service qua cache mã hóa cục bộ |
 | DNS recovery snapshot: adapter GUID/index, IPv4/IPv6 resolvers và nguồn DHCP/static | Phục hồi đúng adapter sau lỗi, dừng hoặc gỡ | Giữ đến khi restore thành công; không xóa snapshot lỗi chỉ để báo thành công | SYSTEM/Administrators; không đưa vào báo cáo sử dụng của trẻ |
 | Diagnostic log: thời điểm, mức và loại lỗi | Chẩn đoán mạng/Service và phục hồi | Log dưới thư mục bảo vệ đến khi gỡ; chưa có log rotation90 ngày riêng | SYSTEM/Administrators; code/mật khẩu/token không được ghi vào log |
 
@@ -74,7 +77,7 @@ Demo chưa có phân quyền người dùng. Hai route Parent và Child cùng đ
 
 ## Hợp đồng sự kiện theo đề bài
 
-API và SQL chỉ chấp nhận bảy trường dưới đây. Dữ liệu Local/Production phần lớn là fixture tổng hợp; lab Windows hiện có hai blocked_app event từ sample vô hại do Service thật chặn. Chưa coi đó là nghiệm thu toàn bộ collector qua phiên trẻ riêng, reboot và offline.
+Sự kiện Agent gửi gồm bảy trường dưới đây. Kết quả theo từng luồng Windows, Cloud và giao diện được ghi trong [báo cáo nghiệm thu VMware](docs/testing/ogk-full-acceptance-vm.md).
 
 | Trường | Mục đích | Thời hạn lưu yêu cầu | Ai được phép xem |
 | --- | --- | --- | --- |
@@ -87,6 +90,8 @@ API và SQL chỉ chấp nhận bảy trường dưới đây. Dữ liệu Local
 | policy_id | Giải thích chính sách liên quan đến sự kiện | Tối đa 90 ngày trong sự kiện | Phụ huynh sở hữu và child-view của chính trẻ |
 
 Các type được phép là app_start, app_stop, domain_query, blocked_app, blocked_domain, quota_warning, locked, unlock_request và override_granted. Khóa chống trùng thuộc giao thức vận chuyển và lưu trữ, không phải nội dung hoạt động cá nhân bổ sung.
+
+Agent LAB chỉ tạo chín loại sự kiện này. Dữ liệu `website_usage` đã lưu từ phiên bản cũ được giữ theo chính sách lưu trữ hiện có. Truy vấn DNS chỉ ghi tên miền đăng ký, thời điểm và kết quả cho phép hoặc từ chối. Thời lượng sử dụng được tính theo ứng dụng Windows.
 
 ## Kiểm chứng khi tích hợp hệ thống
 
