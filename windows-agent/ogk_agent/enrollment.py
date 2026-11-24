@@ -156,7 +156,7 @@ def enrollment_window(child_sid: str):
             status.set(error)
             status_label.configure(fg="#9a5c4b")
         else:
-            messagebox.showinfo("Đã kết nối gia đình", "Thiết bị đã ghép với phụ huynh. Biểu tượng OpenGuard Kids mở trong phiên của con. Lọc DNS chỉ được bật sau khi phụ huynh chọn kết nối mạng trong phần cấu hình.", parent=root)
+            messagebox.showinfo("Đã kết nối gia đình", "Thiết bị đã ghép với phụ huynh. Biểu tượng OpenGuard Kids mở trong phiên của con. Windows Service tự nhận chính sách đã ký cho lọc DNS toàn máy.", parent=root)
             root.destroy()
 
     def submit():
@@ -207,62 +207,26 @@ def enrollment_window(child_sid: str):
     root.mainloop()
 
 
-def launch_gui(argv=None):
-    parser = argparse.ArgumentParser(description="OpenGuard Kids visible Windows companion")
-    parser.add_argument("command", nargs="?", choices=["tray", "network-settings"])
-    parser.add_argument("--ipc-name", default="OpenGuardKids")
-    parser.add_argument("--frontend-dir", type=Path, default=frontend_dir())
-    parser.add_argument("--autostart", action="store_true")
-    parser.add_argument("--self-test-output", type=Path)
-    args = parser.parse_args(argv)
-    if args.self_test_output:
-        release = public_release()
-        args.self_test_output.write_text(json.dumps({"version": release["version"], "public_config_valid": True, "frontend_present": (args.frontend_dir / "index.html").is_file(), "mode": "frozen-smoke-no-host-changes"}), encoding="utf-8")
-        return
-    if args.command == "network-settings":
-        admin = installation_dir() / "OpenGuardKidsAdmin.exe"
-        result = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(admin), "network-ui", str(installation_dir()), 1)
-        if result <= 32:
-            raise RuntimeError("Administrator approval is required to change DNS.")
-        return
-    import tkinter as tk
-    from tkinter import messagebox
+def request_pairing():
+    """Explicit UI click only: authorize pairing for this current standard SID."""
+    from .launcher import service_start_configuration
+    from .windows import interactive_session_matches
     sid = current_sid()
-    try:
-        standard_account(sid)
-    except ValueError as reason:
-        if not args.autostart:
-            tk_root = tk.Tk(); tk_root.withdraw()
-            messagebox.showinfo("Tài khoản Windows của trẻ", str(reason), parent=tk_root)
-            tk_root.destroy()
-        return
-    enrolled = installed_child_sid()
-    if enrolled and enrolled != sid:
-        if not args.autostart:
-            tk_root = tk.Tk(); tk_root.withdraw()
-            messagebox.showinfo("Thiết bị đã có liên kết", "Ứng dụng đang được ghép cho tài khoản Windows khác. Liên kết hiện tại được giữ nguyên.", parent=tk_root)
-            tk_root.destroy()
-        return
-    if not enrolled:
-        if args.autostart:
-            return  # Before pairing, no background monitoring or surprise UAC prompt.
-        admin = installation_dir() / "OpenGuardKidsAdmin.exe"
-        parameters = subprocess.list2cmdline(["enroll-ui", "--child-sid", sid])
-        result = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(admin), parameters, str(installation_dir()), 1)
-        if result <= 32:
-            raise RuntimeError("Administrator approval is required to pair this device.")
-        return
-    if args.command != "tray":
-        # The IPC peer validator requires an explicit tray command line.
-        subprocess.Popen([str(installation_dir() / "OpenGuardKids.exe"), "tray", "--ipc-name", args.ipc_name, "--frontend-dir", str(args.frontend_dir)], cwd=installation_dir())
-        return
-    instance_guard, already_running = companion_instance_guard(sid)
-    try:
-        if already_running:
-            return
-        start_service_for_companion()
-        from .tray import ChildTray
-        ChildTray(args.ipc_name, args.frontend_dir).run()
-    finally:
-        if instance_guard is not None:
-            instance_guard.Close()
+    standard_account(sid)
+    if not interactive_session_matches(os.getpid(), sid):
+        raise RuntimeError("Đăng nhập trực tiếp vào tài khoản Windows chuẩn của trẻ trước khi ghép thiết bị.")
+    if installed_child_sid():
+        raise RuntimeError("Thiết bị đã có liên kết; liên kết hiện có được giữ nguyên.")
+    if service_start_configuration() == 4:
+        raise RuntimeError("Service đang bị vô hiệu hóa vì an toàn. Phụ huynh cần kiểm tra bằng quyền Administrator trước khi ghép.")
+    admin = installation_dir() / "OpenGuardKidsAdmin.exe"
+    parameters = subprocess.list2cmdline(["enroll-ui", "--child-sid", sid])
+    result = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(admin), parameters, str(installation_dir()), 1)
+    if result <= 32:
+        raise RuntimeError("Ghép thiết bị cần sự chấp thuận Administrator. Giao diện xem vẫn có thể sử dụng mà không cần UAC.")
+    return {"pairing_window_requested": True}
+
+
+def launch_gui(argv=None):
+    from .launcher import launch_gui as open_interface
+    return open_interface(argv)

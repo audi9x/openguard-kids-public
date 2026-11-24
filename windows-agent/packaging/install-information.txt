@@ -8,12 +8,13 @@ Sau khi cài:
 2. Phụ huynh tạo mã 8 ký tự trong mục Gia đình và thiết bị trên Parent Dashboard.
 3. Nhập mã vào cửa sổ ghép đôi; mã có hạn 10 phút.
 4. Biểu tượng ở khay hệ thống cho biết Agent đang đồng hành. Nhấn để xem thời gian, quy tắc, báo cáo và gửi yêu cầu.
-5. Lọc DNS chỉ được bật khi phụ huynh chọn kết nối mạng trong mục Cấu hình và khôi phục DNS. Bộ cài không tự đổi DNS.
+5. Bộ cài tự khởi động Windows Service, lưu DNS gốc và xác minh đường DNS toàn máy. Trước khi ghép thiết bị, Proxy chuyển tiếp truy vấn bình thường. Sau khi ghép, Service áp dụng chính sách đã ký cho cả tài khoản quản trị và tài khoản chuẩn.
+6. Lọc DNS sử dụng trình phân giải của Windows, không cần tiện ích trình duyệt. Trình duyệt dùng DNS riêng, VPN hoặc lời giải còn trong cache có thể không đi qua bộ lọc.
 
-Agent chỉ ghi tên ứng dụng, tên miền, thời lượng và dấu thời gian theo hợp đồng dữ liệu.
+Agent ghi thời lượng ứng dụng đang sử dụng trong phiên trẻ đã ghép. Khi bật lọc toàn máy, Agent ghi lượt truy vấn hoặc chặn tên miền đi qua DNS Proxy của các phiên Windows. Không đo thời lượng theo tab website.
 Không ghi phím gõ, nội dung riêng tư, tiêu đề cửa sổ, URL đầy đủ hoặc ảnh màn hình.
 
-Gỡ bằng mục Gỡ OpenGuard Kids. Trình gỡ dừng Service/Tray, khôi phục DNS đã lưu rồi mới xóa định danh cục bộ của Agent.
+Lệnh Thoát ở khay hệ thống cần Administrator. Agent khôi phục DNS đã lưu khi thoát hoặc gỡ cài đặt.
 Nếu máy ngoại tuyến, phụ huynh nên gỡ thiết bị trên Parent Dashboard để thu hồi định danh phía máy chủ.
 
 Bản build học thuật hiện chưa được ký mã Authenticode. Windows SmartScreen có thể hiển thị cảnh báo nhà phát hành chưa xác định. Không coi bản này là phần mềm đã ký hoặc đã qua chứng nhận Defender/SmartScreen.

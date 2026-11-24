@@ -1,4 +1,4 @@
-"""Authenticated Postgres Changes wakeups; commands remain durable in PostgreSQL."""
+"""Authenticated wakeups for durable commands and signed policies."""
 
 from hashlib import sha256
 from urllib.parse import urlencode, urlsplit, urlunsplit
@@ -9,6 +9,9 @@ import threading
 import time
 
 import websocket
+
+
+POLICY_EVENT = "policy_changed"
 
 
 class CommandRealtime:
@@ -46,31 +49,41 @@ class CommandRealtime:
             credentials = self.cache.get("credentials")
             if not credentials:
                 raise RuntimeError("Agent is not enrolled.")
-            connection.send(json.dumps({
-                "topic": "realtime:ogk-device-" + credentials["device_id"],
-                "event": "phx_join", "ref": "1", "join_ref": "1",
-                "payload": {
-                    "access_token": credentials["access_token"],
-                    "config": {
-                        "broadcast": {"ack": False, "self": False}, "presence": {"enabled": False}, "private": False,
-                        "postgres_changes": [{"event": "INSERT", "schema": "public", "table": "commands",
-                                              "filter": "device_id=eq." + credentials["device_id"]}],
-                    },
-                },
-            }))
+            self._join(connection, "realtime:ogk-device-" + credentials["device_id"], "1", credentials["access_token"],
+                       postgres_changes=[{"event": "INSERT", "schema": "public", "table": "commands",
+                                          "filter": "device_id=eq." + credentials["device_id"]}])
+            if credentials.get("child_id"):
+                self._join(connection, "realtime:ogk-policy-" + credentials["child_id"], "2", credentials["access_token"],
+                           private=True, postgres_changes=[])
             return connection
         except BaseException:
             connection.close()
             raise
 
+    @staticmethod
+    def _join(connection, topic, ref, access_token, *, postgres_changes, private=False):
+        connection.send(json.dumps({
+            "topic": topic, "event": "phx_join", "ref": ref, "join_ref": ref,
+            "payload": {
+                "access_token": access_token,
+                "config": {"broadcast": {"ack": False, "self": False}, "presence": {"enabled": False},
+                           "private": private, "postgres_changes": postgres_changes},
+            },
+        }))
+
     def _run(self):
         delay = 1
         while not self.stopped.is_set():
             try:
+                credentials = self.cache.get("credentials") or {}
                 self.socket = self._connect()
+                device_id, child_id = credentials["device_id"], credentials.get("child_id")
+                command_topic = "realtime:ogk-device-" + device_id
+                policy_topic = "realtime:ogk-policy-" + child_id if child_id else None
                 last_ping = time.monotonic()
-                joined = False
+                command_joined = False
                 changes_ready = False
+                policy_joined = False
                 while not self.stopped.is_set():
                     credentials = self.cache.get("credentials", {})
                     if credentials.get("expires_at", 0) <= time.time() + 60:
@@ -84,21 +97,35 @@ class CommandRealtime:
                         message = json.loads(raw)
                         if not isinstance(message, dict):
                             raise ValueError("Invalid Realtime protocol message.")
-                        if message.get("event") == "phx_reply":
-                            if message.get("payload", {}).get("status") == "error":
-                                raise RuntimeError("Realtime channel authorization failed.")
-                            if message.get("ref") == "1" and message.get("payload", {}).get("status") == "ok":
-                                joined = True
-                        elif (message.get("event") == "system"
-                              and message.get("payload", {}).get("extension") == "postgres_changes"):
-                            if message["payload"].get("status") != "ok":
+                        payload = message.get("payload") or {}
+                        topic, event = message.get("topic"), message.get("event")
+                        if policy_topic and topic == policy_topic:
+                            if event == "phx_reply" and message.get("ref") == "2":
+                                # A deployment without the notification migration
+                                # can reject this topic independently.
+                                policy_joined = payload.get("status") == "ok"
+                                if policy_joined:
+                                    self.wake.set()
+                            elif event in ("phx_error", "phx_close"):
+                                policy_joined = False
+                            elif policy_joined and event == "broadcast" and payload.get("event") == POLICY_EVENT:
+                                # The payload is never executed or installed.
+                                self.wake.set()
+                        event = event if topic == command_topic else None
+                        if event == "phx_reply" and message.get("ref") == "1":
+                            if payload.get("status") != "ok":
+                                raise RuntimeError("Realtime command channel authorization failed.")
+                            command_joined = True
+                        elif event == "system" and payload.get("extension") == "postgres_changes":
+                            if payload.get("status") != "ok":
                                 raise RuntimeError("Realtime Postgres subscription was not authorized.")
                             changes_ready = True
-                        elif message.get("event") == "postgres_changes":
-                            self.wake.set()
-                        elif message.get("event") in ("phx_error", "phx_close"):
+                        elif event == "postgres_changes":
+                            if self.connected:
+                                self.wake.set()
+                        elif event in ("phx_error", "phx_close"):
                             break
-                        if joined and changes_ready and not self.connected:
+                        if command_joined and changes_ready and not self.connected:
                             self.connected = True
                             delay = 1
                             self.wake.set()
@@ -110,7 +137,7 @@ class CommandRealtime:
                             "ref": str(time.monotonic_ns()),
                         }))
                         last_ping = time.monotonic()
-            except (OSError, ValueError, RuntimeError, KeyError, TypeError, websocket.WebSocketException):
+            except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, websocket.WebSocketException):
                 self.wake.set()
             finally:
                 self.connected = False

@@ -8,7 +8,7 @@ a = Analysis(
     [str(root / "packaging" / "entry.py")],
     pathex=[str(root)],
     binaries=[],
-    datas=collect_data_files("publicsuffix2") + collect_data_files("tzdata"),
+    datas=[(str(root / "ogk_agent" / "public_suffix_list.dat"), "ogk_agent")] + collect_data_files("tzdata"),
     hiddenimports=["win32timezone", "pythoncom", "pywintypes", "servicemanager", "win32service", "win32serviceutil", "win32gui", "win32api", "win32pipe", "win32file", "win32security", "win32net", "win32com.client", "tkinter"],
     hookspath=[], hooksconfig={}, runtime_hooks=[],
     excludes=["pytest", "unittest", "pip", "setuptools", "numpy", "pandas", "matplotlib"],

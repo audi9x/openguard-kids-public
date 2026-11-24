@@ -3,12 +3,15 @@
 from base64 import b64decode
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from functools import cache, cached_property
+from ipaddress import ip_address
+from pathlib import Path
 from zoneinfo import ZoneInfo
 import json
 import re
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from publicsuffix2 import get_sld
+from publicsuffix2 import PublicSuffixList
 
 CATEGORIES = {"education", "entertainment", "social", "games", "age-restricted", "unclassified"}
 EVENT_TYPES = {
@@ -16,6 +19,11 @@ EVENT_TYPES = {
     "quota_warning", "locked", "unlock_request", "override_granted",
 }
 EVENT_FIELDS = {"ts", "device_id", "child_id", "type", "subject", "duration_sec", "policy_id"}
+PERMANENT_WEB_EXEMPTIONS = frozenset({
+    "tongdai111.vn",
+    "canhsatpccc.bocongan.gov.vn",
+    "vmrcc.gov.vn",
+})
 SAFE_SEARCH = {
     "google.com": "forcesafesearch.google.com",
     "www.google.com": "forcesafesearch.google.com",
@@ -43,9 +51,27 @@ def within(name: str, parent: str) -> bool:
     return name == parent or name.endswith("." + parent)
 
 
-def registrable_domain(value: str) -> str:
+@cache
+def _public_suffixes():
+    with Path(__file__).with_name("public_suffix_list.dat").open(encoding="utf-8") as source:
+        return PublicSuffixList(source)
+
+
+def registrable_domain(value: str) -> str | None:
     name = hostname(value)
-    return get_sld(name, strict=True) or ".".join(name.split(".")[-2:])
+    if name.endswith(".arpa"):
+        return None  # Reverse lookups and infrastructure are not website metadata.
+    try:
+        ip_address(name)
+    except ValueError:
+        pass
+    else:
+        return None
+    suffixes = _public_suffixes()
+    suffix = suffixes.get_tld(name, strict=True)
+    if not suffix or suffix == name:
+        return None
+    return suffixes.get_sld(name, strict=True)
 
 
 def timestamp(value: str) -> datetime:
@@ -74,6 +100,21 @@ class VerifiedPolicy:
 
     def expired(self, now: datetime) -> bool:
         return now.astimezone(timezone.utc) >= timestamp(self.payload["expires_at"])
+
+    @cached_property
+    def website_domains(self):
+        """Normalize the signed lists once instead of for each DNS request."""
+        web = self.document["web"]
+        exemptions = PERMANENT_WEB_EXEMPTIONS.union(hostname(domain) for domain in web["schoolDomains"])
+        approved = frozenset(hostname(domain) for domain in web["approvedDomains"])
+        rules = {}
+        for rule in web.get("rules", []):
+            domain = hostname(rule["hostname"])
+            rules[domain] = rules.get(domain, False) or rule["enabled"]
+        classification = {}
+        for entry in web.get("classification", []):
+            classification.setdefault(hostname(entry["hostname"]), entry["category"])
+        return exemptions, approved, rules, classification
 
 
 def verify_policy(envelope: dict, pinned_public_key: str, child_id: str,
@@ -146,29 +187,40 @@ class DomainDecision:
     allowed: bool
     reason: str
     safe_search: str | None = None
+    skip_cache: bool = False
 
 
 def domain_decision(policy: VerifiedPolicy, query: str, now: datetime) -> DomainDecision:
     name = hostname(query)
     web = policy.document["web"]
-    if any(within(name, domain) for domain in ["tongdai111.vn", *web["schoolDomains"]]):
+    labels = name.split(".")
+    suffixes = [".".join(labels[i:]) for i in range(len(labels) - 1)]
+    exemptions, approved, rules, classification = policy.website_domains
+    if any(domain in exemptions for domain in suffixes):
         return DomainDecision(True, "Địa chỉ hỗ trợ hoặc trường học luôn được miễn chặn.")
     if policy.expired(now):
         return DomainDecision(True, "Chính sách ngoại tuyến hết hạn; chế độ mở an toàn.")
+    candidates = suffixes if web.get("includeSubdomains") else (name,)
+    matched_rules = [rules[domain] for domain in candidates if domain in rules]
+    category = next((classification[domain] for domain in suffixes if domain in classification), "unclassified")
+    # Older signed policies include unclassified in blockedCategories. Preserve
+    # the signed document but never turn a missing classification into denial.
+    category_blocked = category not in {"unclassified", "unknown"} and category in web["blockedCategories"]
     if not web.get("enabled", True):
-        return DomainDecision(True, "Bộ lọc đang tạm dừng.")
+        return DomainDecision(True, "Bộ lọc đang tạm dừng.", skip_cache=bool(matched_rules) or category_blocked)
     alias = SAFE_SEARCH.get(name) if web.get("safeSearch") else None
-    if name in web["approvedDomains"]:
-        return DomainDecision(True, "Phụ huynh đã đồng ý yêu cầu truy cập tên miền này.", alias)
-    for rule in web.get("rules", []):
-        matches = within(name, rule["hostname"]) if web.get("includeSubdomains") else name == rule["hostname"]
-        if rule["enabled"] and matches:
-            return DomainDecision(False, "Tên miền thuộc quy tắc chặn do phụ huynh đặt.")
-    classification = sorted(web.get("classification", []), key=lambda item: len(item["hostname"]), reverse=True)
-    category = next((item["category"] for item in classification if within(name, item["hostname"])), "unclassified")
-    if category in web["blockedCategories"]:
+    # The conventional www address shares the registered site's approval
+    # when subdomain scope is enabled. Other approvals stay exact.
+    www_alias_approved = (web.get("includeSubdomains") and name.startswith("www.")
+                          and name[4:] in approved and registrable_domain(name) == name[4:])
+    if name in approved or www_alias_approved:
+        return DomainDecision(True, "Phụ huynh đã đồng ý yêu cầu truy cập tên miền này.", alias,
+                              skip_cache=bool(matched_rules) or category_blocked)
+    if any(matched_rules):
+        return DomainDecision(False, "Tên miền thuộc quy tắc chặn do phụ huynh đặt.")
+    if category_blocked:
         return DomainDecision(False, f"Nhóm website {category} đang được phụ huynh giới hạn.")
-    return DomainDecision(True, "Tên miền được chính sách cho phép.", alias)
+    return DomainDecision(True, "Tên miền được chính sách cho phép.", alias, skip_cache=bool(matched_rules))
 
 
 def make_event(device_id: str, child_id: str, policy_id: str, kind: str,
@@ -177,7 +229,9 @@ def make_event(device_id: str, child_id: str, policy_id: str, kind: str,
         raise ValueError("Invalid metadata event.")
     if kind in {"domain_query", "blocked_domain"}:
         subject = registrable_domain(subject)
-    elif "/" in subject or "\\" in subject or len(subject) > 200:
+        if subject is None:
+            raise ValueError("DNS activity requires a registrable domain.")
+    elif not subject.strip() or re.search(r"[\x00-\x1f/\\]", subject) or len(subject) > 200:
         raise ValueError("Application subjects must be names, never paths or content.")
     return {
         "ts": (at or datetime.now(timezone.utc)).isoformat(),

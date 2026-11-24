@@ -30,6 +30,9 @@ class Cache:
                 id TEXT PRIMARY KEY, at TEXT NOT NULL, generation INTEGER NOT NULL,
                 batch_id TEXT REFERENCES batches(id), payload BLOB NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS rejected_events (
+                id TEXT PRIMARY KEY, at TEXT NOT NULL, reason TEXT NOT NULL, payload BLOB NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS commands (
                 id TEXT PRIMARY KEY, status TEXT NOT NULL, result BLOB NOT NULL
             );
@@ -114,17 +117,23 @@ class Cache:
                 (event_id, event["ts"], generation, self._encode(event, "event:" + event_id)),
             )
 
-    def batch(self, generation: int, limit: int = 200) -> dict | None:
+    def batch(self, generation: int, limit: int = 200, *, since: datetime | None = None) -> dict | None:
         if not 1 <= limit <= 200:
             raise ValueError("Invalid event batch size.")
         with self.transaction() as db:
-            pending = db.execute("SELECT id FROM batches WHERE generation = ? ORDER BY rowid LIMIT 1", (generation,)).fetchone()
+            cutoff = since.isoformat() if since is not None else None
+            pending = db.execute(
+                "SELECT id FROM batches WHERE generation = ? AND (? IS NULL OR EXISTS "
+                "(SELECT 1 FROM events WHERE batch_id = batches.id AND at >= ?)) ORDER BY rowid LIMIT 1",
+                (generation, cutoff, cutoff),
+            ).fetchone()
             if pending:
                 batch_id = pending[0]
             else:
                 ids = db.execute(
-                    "SELECT id FROM events WHERE generation = ? AND batch_id IS NULL ORDER BY rowid LIMIT ?",
-                    (generation, limit),
+                    "SELECT id FROM events WHERE generation = ? AND batch_id IS NULL AND (? IS NULL OR at >= ?) "
+                    "ORDER BY rowid LIMIT ?",
+                    (generation, cutoff, cutoff, limit),
                 ).fetchall()
                 if not ids:
                     return None
@@ -141,6 +150,27 @@ class Cache:
         with self.transaction() as db:
             db.execute("DELETE FROM events WHERE batch_id = ?", (batch_id,))
             db.execute("DELETE FROM batches WHERE id = ?", (batch_id,))
+
+    def isolate_rejected_batch(self, batch_id: str, reason: str):
+        """Only after an atomic validation rejection, split without reusing its key."""
+        with self.transaction() as db:
+            batch = db.execute("SELECT generation FROM batches WHERE id=?", (batch_id,)).fetchone()
+            ids = db.execute("SELECT id FROM events WHERE batch_id=? ORDER BY rowid", (batch_id,)).fetchall()
+            if batch is None or not ids:
+                raise ValueError("Only an assigned, rejected batch can be isolated.")
+            if len(ids) == 1:
+                db.execute("INSERT INTO rejected_events SELECT id, at, ?, payload FROM events WHERE batch_id=?",
+                           (reason, batch_id))
+                db.execute("DELETE FROM events WHERE batch_id=?", (batch_id,))
+            else:
+                middle = len(ids) // 2
+                for segment in (ids[:middle], ids[middle:]):
+                    replacement = str(uuid.uuid4())
+                    db.execute("INSERT INTO batches VALUES (?,?)", (replacement, batch[0]))
+                    db.executemany("UPDATE events SET batch_id=? WHERE id=?",
+                                   [(replacement, event_id) for (event_id,) in segment])
+            db.execute("DELETE FROM batches WHERE id=?", (batch_id,))
+            return len(ids)
 
     def command(self, command_id: str) -> dict | None:
         with self._lock:
@@ -170,7 +200,7 @@ class Cache:
         if credentials and credentials.get("purge_token"):
             credentials = {key: credentials[key] for key in ("device_id", "purge_token")}
         with self.transaction() as db:
-            for table in ("events", "batches", "commands", "request_outbox", "settings"):
+            for table in ("events", "batches", "rejected_events", "commands", "request_outbox", "settings"):
                 db.execute(f"DELETE FROM {table}")
             for key, value in (("credentials", credentials), ("generation", generation), ("purge_pending", True)):
                 db.execute("INSERT INTO settings VALUES (?, ?)", (key, self._encode(value, "setting:" + key)))
@@ -190,6 +220,7 @@ class Cache:
                 db.execute("DELETE FROM events WHERE batch_id = ?", (batch_id,))
                 db.execute("DELETE FROM batches WHERE id = ?", (batch_id,))
             db.execute("DELETE FROM events WHERE at < ? AND batch_id IS NULL", (cutoff.isoformat(),))
+            db.execute("DELETE FROM rejected_events WHERE at < ?", (cutoff.isoformat(),))
             db.execute("DELETE FROM request_outbox WHERE created_at < ?", (cutoff.isoformat(),))
 
     def compact(self):

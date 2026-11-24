@@ -2,16 +2,20 @@
 
 from pathlib import Path
 import argparse
+from datetime import datetime, timezone
 import getpass
 import json
+import math
 import os
 import subprocess
 import sys
+from uuid import UUID
 
 from .cache import Cache
 from .client import ApiClient
 from .config import Config, default_data_dir, frontend_dir as bundled_frontend_dir, installation_dir, program_files_dir, public_release
-from .windows import DNSAdapters, load_cache_key, machine_fingerprint, require_windows, secure_directory
+from .windows import load_cache_key, machine_fingerprint, require_windows, secure_directory
+from . import __version__
 
 
 def administrator():
@@ -82,7 +86,7 @@ def service(args):
     subprocess.run([*command, "--startup", "auto", args.action], check=True)
     if args.action == "install":
         subprocess.run(["sc.exe", "failure", "OpenGuardKids", "reset=", "86400",
-                        "actions=", "restart/60000/restart/120000/restart/300000"], check=True)
+                        "actions=", "restart/1000/restart/10000/restart/30000"], check=True)
         print("Service registered with recovery. It remains stopped until the explicit start command.")
 
 
@@ -123,9 +127,75 @@ def tray_task(args):
     print("Visible Tray task registered for the enrolled user at interactive logon.")
 
 
+def finish_stopped_exit(args, root, directory):
+    """Verify cleanup for a GUI opened after SCM has already stopped the Agent."""
+    from .installation import validate_service_owner
+    from .upgrade import service_running
+    from .windows import DNSAdapters, current_sid, validate_exit_target
+
+    validate_service_owner(root)
+    if service_running() or not validate_exit_target(args.tray_pid, args.tray_created):
+        raise PermissionError("Could not verify the stopped Agent and its Exit target; keep Tray running.")
+    database, key_file = directory / "cache.sqlite3", directory / "cache-key.dpapi"
+    if database.exists() or key_file.exists():
+        if not database.is_file() or not key_file.is_file():
+            raise OSError("The installed cache cannot be verified; keep Tray running.")
+        # Same durable stop state as a Service-authenticated exit. Reopening the
+        # Tray or a later SCM automatic start cannot reactivate protection.
+        with CacheContext(database, load_cache_key(key_file)) as cache:
+            cache.set("admin_protection", {"paused": True, "actor_sid": current_sid(), "reason": "exit",
+                                          "changed_at": datetime.now(timezone.utc).isoformat()})
+    if service_running():
+        raise RuntimeError("Windows Service changed state during Exit; keep Tray running.")
+    result = DNSAdapters(directory / "dns-adapters.json").restore(verify_unmanaged_loopback=True)
+    if result.get("safe_to_remove_agent") is not True or service_running():
+        raise RuntimeError("Could not verify DNS restoration and Service stop; keep Tray running.")
+
+
+def exit_agent(args):
+    """Called via UAC by the visible Tray. Restore DNS before stopping the Service."""
+    administrator()
+    from .installation import protected_installation, safe_data_dir, stop_service, validate_service_owner
+    from .ipc import request
+    from .upgrade import service_running
+
+    if args.tray_pid <= 0 or not math.isfinite(args.tray_created) or args.tray_created <= 0:
+        raise ValueError("Invalid Exit target.")
+    root = protected_installation()
+    validate_service_owner(root)
+    directory = safe_data_dir()
+    if args.data_dir.resolve() != directory:
+        raise PermissionError("Exit must use the installed Agent's ProgramData directory.")
+    request_id = str(UUID(args.request_id))
+    if not service_running():
+        finish_stopped_exit(args, root, directory)
+        print(json.dumps({"dns_restored": True, "service_stopped": True}))
+        return
+    try:
+        config = Config.read(directory / "config.json")
+    except FileNotFoundError:
+        ipc_name = "OpenGuardKids"
+    else:
+        ipc_name = config.ipc_name
+    try:
+        result = request(ipc_name, {"op": "protection-control", "action": "exit", "request_id": request_id,
+                                    "tray_pid": args.tray_pid, "tray_created": args.tray_created})
+    except OSError:
+        finish_stopped_exit(args, root, directory)
+        print(json.dumps({"dns_restored": True, "service_stopped": True}))
+        return
+    receipt = {"request_id": request_id, "tray_pid": args.tray_pid}
+    if result.get("error") or result.get("dns_restored") is not True or result.get("exit_receipt") != receipt:
+        raise PermissionError("Service did not verify DNS recovery for this Exit request; keep Tray running.")
+    # Revalidate the SCM owner immediately before sending the stop control.
+    validate_service_owner(root)
+    stop_service()
+    print(json.dumps({"dns_restored": True, "service_stopped": True}))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="OpenGuard Kids explicit Windows Agent administration")
-    parser.add_argument("--version", action="version", version="OpenGuard Kids 0.1.0")
+    parser.add_argument("--version", action="version", version="OpenGuard Kids " + __version__)
     parser.add_argument("--data-dir", type=Path, default=default_data_dir())
     commands = parser.add_subparsers(dest="command", required=True)
     init = commands.add_parser("init", help="Initialize protected cache and enroll after explicit consent")
@@ -150,11 +220,14 @@ def main(argv=None):
     task = commands.add_parser("tray-task", help="Explicit visible user-logon task registration")
     task.add_argument("--frontend-dir", type=Path, default=Path("../dist"))
     task.add_argument("--remove", action="store_true")
-    dns = commands.add_parser("dns-enable", help="Snapshot DNS and point selected adapters at the running proxy")
-    dns.add_argument("--interface-index", type=int, nargs="+", required=True)
-    commands.add_parser("dns-restore", help="Restore the saved adapter DNS configuration")
-    commands.add_parser("post-install", help="Explicit installer setup: protected empty cache and SCM registration, no DNS changes")
-    commands.add_parser("uninstall", help="Explicit service/task removal and DNS rollback before erasing this Agent's credentials")
+    for operation, help_text in (("post-install", "Prepare new installation or commit an existing protected in-place upgrade"),
+                                 ("uninstall", "Explicit service/task removal and verified DNS rollback before erasing credentials"),
+                                 ("upgrade-prepare", "Quiesce the existing canonical installation and retain a protected rollback backup"),
+                                 ("upgrade-rollback", "Repair an interrupted upgrade using the protected previous binaries and durable cache")):
+        command = commands.add_parser(operation, help=help_text)
+        command.add_argument("--result-file", type=Path, help="Installer-owned safe phase/error message, never credentials")
+        if operation.startswith("upgrade-"):
+            command.add_argument("--installation-root", type=Path, required=True)
     enroll_ui = commands.add_parser("enroll-ui", help="Visible elevated enrollment for a selected standard Windows user")
     enroll_ui.add_argument("--child-sid", required=True)
     enroll_cli = commands.add_parser("enroll-cli", help="Explicit Administrator pairing with public release configuration; code is never a command-line argument")
@@ -162,7 +235,11 @@ def main(argv=None):
     enroll_cli.add_argument("--device-name", required=True)
     enroll_cli.add_argument("--code-stdin", action="store_true", help="Read the eight-character code from redirected stdin for authorized lab automation")
     enroll_cli.add_argument("--defer-start", action="store_true", help="Register the Tray task but wait for the enrolled user's interactive logon")
-    commands.add_parser("network-ui", help="Explicit graphical DNS adapter selection and rollback")
+    protection = commands.add_parser("protection", help="Internal UAC helper for the Tray's Exit operation")
+    protection.add_argument("action", choices=["exit"])
+    protection.add_argument("--request-id", required=True)
+    protection.add_argument("--tray-pid", type=int, required=True)
+    protection.add_argument("--tray-created", type=float, required=True)
     commands.add_parser("diagnostics", help="Read-only build and Windows diagnostics, without secrets")
     args = parser.parse_args(argv)
     if args.command == "init":
@@ -184,26 +261,18 @@ def main(argv=None):
                 runtime.run()
             except KeyboardInterrupt:
                 runtime.stop()
-    elif args.command == "dns-enable":
-        administrator()
-        from .ipc import request
-        config = Config.read(args.data_dir / "config.json")
-        status = request(config.ipc_name, {"op": "status"})
-        if not status.get("management_active"):
-            raise RuntimeError("Visible Tray and healthy Agent are required before changing DNS.")
-        DNSAdapters(args.data_dir / "dns-adapters.json").enable(args.interface_index)
-        print("Selected DNS adapters now use the local proxy. A rollback snapshot was saved first.")
-    elif args.command == "dns-restore":
-        administrator()
-        DNSAdapters(args.data_dir / "dns-adapters.json").restore()
-        print("Saved DNS configuration restored.")
     elif args.command == "post-install":
-        from .installation import prepare_install
-        prepare_install()
-        print("Protected cache and service are prepared. Pairing and visible Tray are required before management.")
+        from .installation import administrative_result
+        from .upgrade import upgrade_commit
+        administrative_result(args.command, upgrade_commit, args.result_file)
     elif args.command == "uninstall":
-        from .installation import uninstall
-        print(json.dumps(uninstall()))
+        from .installation import administrative_result, uninstall
+        administrative_result(args.command, uninstall, args.result_file)
+    elif args.command in ("upgrade-prepare", "upgrade-rollback"):
+        from .installation import administrative_result
+        from .upgrade import upgrade_prepare, upgrade_rollback
+        action = upgrade_prepare if args.command == "upgrade-prepare" else upgrade_rollback
+        administrative_result(args.command, lambda: action(args.installation_root), args.result_file)
     elif args.command == "enroll-ui":
         from .enrollment import enrollment_window
         enrollment_window(args.child_sid)
@@ -218,9 +287,8 @@ def main(argv=None):
             code = getpass.getpass("Enrollment code from Parent (8 characters): ")
         enroll_device(args.child_sid, code, args.device_name, launch=not args.defer_start)
         print(json.dumps({"enrolled": True, "credentials_printed": False, "start_deferred": args.defer_start}))
-    elif args.command == "network-ui":
-        from .network_setup import network_window
-        network_window()
+    elif args.command == "protection":
+        exit_agent(args)
     elif args.command == "diagnostics":
         import platform
         release = public_release()

@@ -5,6 +5,7 @@ from http.client import HTTPConnection, HTTPSConnection
 from urllib.parse import quote, urlsplit
 import hmac
 import json
+import re
 import ssl
 import threading
 import time
@@ -17,6 +18,12 @@ class ApiError(RuntimeError):
         super().__init__(f"Agent API request failed with HTTP {status}.")
         self.status = status
         self.body = body
+
+    @property
+    def code(self):
+        error = self.body.get("error") if isinstance(self.body, dict) else None
+        code = error.get("code") if isinstance(error, dict) else None
+        return code if isinstance(code, str) and re.fullmatch("[a-z_]{1,60}", code) else None
 
 
 class PinnedConnection(HTTPSConnection):

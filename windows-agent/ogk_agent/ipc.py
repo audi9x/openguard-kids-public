@@ -4,14 +4,40 @@ import json
 import re
 import threading
 import time
+from dataclasses import dataclass
 
 MAX_MESSAGE = 2_097_152
+
+
+@dataclass(frozen=True)
+class PipePeer:
+    """Kernel-derived authority; JSON cannot construct this object."""
+    pid: int
+    sid: str
+    elevated_admin: bool
+
+
+def authorize_message(message, peer, child_sid):
+    if message.get("op") == "protection-control":
+        if message.get("action") != "exit":
+            raise PermissionError("Only the authenticated Exit operation is supported.")
+        if not peer.elevated_admin or peer.sid == "S-1-5-18":
+            raise PermissionError("Exit requires an elevated Windows Administrator.")
+    elif peer.sid not in (child_sid, "S-1-5-18") and not (peer.elevated_admin and message.get("op") == "status"):
+        raise PermissionError("The enrolled child, SYSTEM or an authorized administrator is required.")
+    # Overwrite every reserved authority field, including forged JSON objects.
+    message["_ipc_pid"], message["_ipc_sid"], message["_ipc_peer"] = peer.pid, peer.sid, peer
+    return message
 
 
 def pipe_name(name: str) -> str:
     if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", name):
         raise ValueError("Invalid local pipe name.")
     return "\\\\.\\pipe\\" + name
+
+
+def tray_pulse_pipe(name: str) -> str:
+    return name + "-TrayPulse"
 
 
 class PipeServer:
@@ -43,17 +69,21 @@ class PipeServer:
         attributes = pywintypes.SECURITY_ATTRIBUTES()
         attributes.SECURITY_DESCRIPTOR = descriptor
         while not self.stopped.is_set():
-            listener_created = False
             try:
-                self.handle = win32pipe.CreateNamedPipe(
-                    self.name, win32pipe.PIPE_ACCESS_DUPLEX | 0x00080000,
-                    win32pipe.PIPE_TYPE_MESSAGE | win32pipe.PIPE_READMODE_MESSAGE | win32pipe.PIPE_WAIT | 0x8,
-                    1, MAX_MESSAGE, MAX_MESSAGE, 1000, attributes,
-                )
-                listener_created = True
-                self.error = None
+                if self.handle is None:
+                    self.handle = win32pipe.CreateNamedPipe(
+                        self.name, win32pipe.PIPE_ACCESS_DUPLEX | 0x00080000,
+                        win32pipe.PIPE_TYPE_MESSAGE | win32pipe.PIPE_READMODE_MESSAGE | win32pipe.PIPE_WAIT | 0x8,
+                        1, MAX_MESSAGE, MAX_MESSAGE, 1000, attributes,
+                    )
+                    self.error = None
                 self.ready.set()
-                win32pipe.ConnectNamedPipe(self.handle, None)
+                try:
+                    win32pipe.ConnectNamedPipe(self.handle, None)
+                except pywintypes.error as error:
+                    # A client can connect between CreateNamedPipe and this call.
+                    if error.winerror != 535:  # ERROR_PIPE_CONNECTED
+                        raise
                 deadline = time.monotonic() + 3
                 while not self.stopped.is_set():
                     _, available, _ = win32pipe.PeekNamedPipe(self.handle, 0)
@@ -75,17 +105,15 @@ class PipeServer:
                     try:
                         actual_sid = win32security.ConvertSidToStringSid(win32security.GetTokenInformation(token, win32security.TokenUser)[0])
                         admin = win32security.CheckTokenMembership(token, win32security.ConvertStringSidToSid("S-1-5-32-544"))
+                        elevated = bool(win32security.GetTokenInformation(token, win32security.TokenElevation))
                     finally:
                         token.Close()
                 finally:
                     win32security.RevertToSelf()
-                if actual_sid not in (self.child_sid, "S-1-5-18") and not (admin and message.get("op") == "status"):
-                    raise PermissionError("Only the enrolled child and SYSTEM may use this operation; administrators may inspect status.")
                 # The server obtains identity from the kernel. A client cannot
                 # claim another Tray process/SID by writing metadata in JSON.
-                message["_ipc_pid"] = client_pid
-                message["_ipc_sid"] = actual_sid
                 try:
+                    authorize_message(message, PipePeer(client_pid, actual_sid, bool(admin and elevated)), self.child_sid)
                     response = self.handler(message)
                 except (OSError, ValueError, RuntimeError) as error:
                     response = {"error": {"code": type(error).__name__, "message": "Chưa xử lý được yêu cầu. Vui lòng kiểm tra kết nối."}}
@@ -103,23 +131,27 @@ class PipeServer:
                     except pywintypes.error:
                         break
                     self.stopped.wait(0.01)
-                win32pipe.DisconnectNamedPipe(self.handle)
             except (OSError, ValueError, RuntimeError, pywintypes.error) as error:
                 if not self.stopped.is_set():
-                    if listener_created:
+                    if self.handle is not None:
                         # A malformed/disconnected local request must not poison
                         # the health of the service after that connection closes.
                         self.last_client_error = type(error).__name__
                     else:
                         self.error = type(error).__name__
-                    time.sleep(0.1)
             finally:
                 if self.handle is not None:
                     try:
-                        self.handle.Close()
-                    except OSError:
-                        pass
-                    self.handle = None
+                        win32pipe.DisconnectNamedPipe(self.handle)
+                    except pywintypes.error as error:
+                        if error.winerror not in (232, 233):  # No connected client.
+                            self.handle.Close()
+                            self.handle = None
+                if self.handle is None:
+                    self.stopped.wait(0.1)
+        if self.handle is not None:
+            self.handle.Close()
+            self.handle = None
 
     def close(self):
         self.stopped.set()
@@ -154,7 +186,37 @@ class PipeServer:
             self.error = "PipeShutdownTimedOut"
 
 
-def request(name: str, message: dict, timeout_ms: int = 1500) -> dict:
+def _write_then_read(name: str, encoded: bytes, timeout_ms: int) -> bytes:
+    import pywintypes
+    import win32con
+    import win32file
+    import win32pipe
+    deadline = time.monotonic() + timeout_ms / 1000
+    address = pipe_name(name)
+    while True:
+        try:
+            handle = win32file.CreateFile(address, win32con.GENERIC_READ | win32con.GENERIC_WRITE,
+                                          0, None, win32con.OPEN_EXISTING, 0, None)
+            break
+        except pywintypes.error as error:
+            if error.winerror not in (2, 231) or time.monotonic() >= deadline:
+                raise
+            time.sleep(0.025)
+    try:
+        win32pipe.SetNamedPipeHandleState(handle, win32pipe.PIPE_READMODE_MESSAGE, None, None)
+        win32file.WriteFile(handle, encoded)
+        while time.monotonic() < deadline:
+            _, available, _ = win32pipe.PeekNamedPipe(handle, 0)
+            if available:
+                _, raw = win32file.ReadFile(handle, MAX_MESSAGE)
+                return raw
+            time.sleep(0.01)
+        raise TimeoutError("Tray pulse response timed out.")
+    finally:
+        handle.Close()
+
+
+def request(name: str, message: dict, timeout_ms: int = 1500, *, dedicated_pulse: bool = False) -> dict:
     import pywintypes
     import win32pipe
     if not isinstance(message, dict) or type(timeout_ms) is not int or not 1 <= timeout_ms <= 60000:
@@ -163,7 +225,10 @@ def request(name: str, message: dict, timeout_ms: int = 1500) -> dict:
     if len(encoded) > MAX_MESSAGE:
         raise ValueError("IPC request exceeds its size limit.")
     try:
-        raw = win32pipe.CallNamedPipe(pipe_name(name), encoded, MAX_MESSAGE, timeout_ms)
+        if dedicated_pulse:
+            raw = _write_then_read(name, encoded, timeout_ms)
+        else:
+            raw = win32pipe.CallNamedPipe(pipe_name(name), encoded, MAX_MESSAGE, timeout_ms)
     except pywintypes.error as error:
         # pywintypes.error does not inherit OSError. Normalize the transport
         # boundary so Tray can retry a service-start race and the HTTP bridge

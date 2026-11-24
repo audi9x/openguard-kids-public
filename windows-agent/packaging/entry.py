@@ -29,15 +29,23 @@ def safe_companion_error():
 def main():
     name = Path(sys.executable).stem.lower()
     if "--version" in sys.argv:
+        from ogk_agent import __version__
         if sys.stdout:
-            print("OpenGuard Kids 0.1.0")
+            print("OpenGuard Kids " + __version__)
         return
     if name == "openguardkidsservice":
+        if len(sys.argv) > 1 and sys.argv[1] == "session-worker":
+            from ogk_agent.session_worker import main as session_main
+            session_main(sys.argv[2:])
+            return
         if "--self-test" in sys.argv:
             from ogk_agent.config import public_release
-            import servicemanager
+            from ogk_agent.policy import registrable_domain
+            from ogk_agent.service import OpenGuardService
             value = public_release()
-            print(json.dumps({"version": value["version"], "service_module_loaded": True, "host_changes": False}))
+            print(json.dumps({"version": value["version"], "service_module_loaded": OpenGuardService._svc_name_ == "OpenGuardKids",
+                              "public_suffix_bundle_loaded": registrable_domain("www.lab.vercel.app") == "lab.vercel.app",
+                              "host_changes": False}))
             return
         from ogk_agent.diagnostics import service_phase
         service_phase("frozen-service-entry")
@@ -52,15 +60,16 @@ def main():
         from ogk_agent.cli import main as admin_main
         admin_main()
     else:
-        from ogk_agent.enrollment import launch_gui
+        from ogk_agent.launcher import LauncherError, launch_gui
         try:
             launch_gui()
-        except Exception:
+        except Exception as error:
             try:
                 log_path = safe_companion_error()
             except Exception:
                 log_path = "Nhật ký phiên người dùng chưa ghi được."
-            ctypes.windll.user32.MessageBoxW(None, "Chưa mở được OpenGuard Kids. Kiểm tra Service và tài khoản Windows chuẩn đã ghép.\n\nChi tiết chẩn đoán (không chứa mã ghép hoặc token):\n" + log_path, "OpenGuard Kids", 0x10)
+            detail = str(error) if isinstance(error, LauncherError) else "Chưa khởi chạy được giao diện."
+            ctypes.windll.user32.MessageBoxW(None, detail + "\n\nChi tiết chẩn đoán (không chứa mã ghép hoặc token):\n" + log_path, "OpenGuard Kids", 0x10)
             raise SystemExit(1) from None
 
 

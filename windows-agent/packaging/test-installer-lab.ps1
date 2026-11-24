@@ -1,28 +1,34 @@
 param(
     [Parameter(Mandatory=$true)][ValidateSet('Install','Uninstall')][string]$Action,
+    [ValidatePattern('^\d+\.\d+\.\d+$')][string]$AgentVersion,
     [string]$ReceiptPath,
-    [string]$ExpectedSha256
+    [string]$ExpectedSha256,
+    [string]$InstallerPath
 )
 
 # Invoke this script explicitly from an elevated terminal on the authorized lab.
-# It does not create users, enroll a device, change adapter DNS, lock Windows,
-# terminate test applications, or remove the installation after the Install phase.
+# Setup starts the Service and changes adapter DNS. Run only on a Windows lab
+# explicitly authorized for both. This harness creates no users or enrollments.
 $ErrorActionPreference = 'Stop'
 $agentRoot = Split-Path -Parent $PSScriptRoot
 $workspaceRoot = Split-Path -Parent $agentRoot
-$releaseDirectory = Join-Path $agentRoot 'dist/0.1.0'
-$installerPath = Join-Path $releaseDirectory 'OpenGuardKids-Setup.exe'
+if (-not $AgentVersion) {
+    $AgentVersion = [string](Get-Content -LiteralPath (Join-Path $agentRoot 'release/public-config.json') -Raw | ConvertFrom-Json).version
+    if ($AgentVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'Public release version is invalid.' }
+}
+$releaseDirectory = Join-Path $agentRoot ('dist/'+$AgentVersion)
+if (-not $InstallerPath) { $InstallerPath = Join-Path $releaseDirectory 'OpenGuardKids-Setup.exe' }
 $installedDirectory = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'OpenGuardKids'
 $dataDirectory = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'OpenGuardKids'
-if (-not $ReceiptPath) { $ReceiptPath = Join-Path $workspaceRoot ('docs/testing/agent-installer-'+$Action.ToLowerInvariant()+'-results.json') }
+if (-not $ReceiptPath) { $ReceiptPath = Join-Path $workspaceRoot ('docs/testing/agent-'+$AgentVersion+'-installer-'+$Action.ToLowerInvariant()+'-results.json') }
 $receiptAbsolute = [IO.Path]::GetFullPath($ReceiptPath)
 if (-not $receiptAbsolute.StartsWith(([IO.Path]::GetFullPath($workspaceRoot)+[IO.Path]::DirectorySeparatorChar), [StringComparison]::OrdinalIgnoreCase)) { throw 'Receipt must remain inside the project workspace.' }
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'An elevated Administrator terminal is required for this explicit lab harness.' }
 if (-not [Environment]::Is64BitOperatingSystem -or [Environment]::OSVersion.Version.Major -lt 10) { throw 'Windows 10/11 x64 is required.' }
 $results = [Collections.Generic.List[object]]::new()
-$snapshotBefore = Test-Path -LiteralPath (Join-Path $dataDirectory 'dns-adapters.json')
-$dnsBefore = @(Get-DnsClientServerAddress | Select-Object InterfaceIndex,AddressFamily,ServerAddresses | Sort-Object InterfaceIndex,AddressFamily) | ConvertTo-Json -Depth 5 -Compress
+$snapshotPath = Join-Path $dataDirectory 'dns-adapters.json'
+$originalDns = if (Test-Path -LiteralPath $snapshotPath) { Get-Content -LiteralPath $snapshotPath -Raw | ConvertFrom-Json }
 $failure = $null
 try {
     if ($Action -eq 'Install') {
@@ -38,13 +44,19 @@ try {
             if (-not (Test-Path -LiteralPath (Join-Path $installedDirectory $file))) { throw ('Installed file missing: '+$file) }
         }
         $results.Add(@{name='Installed frozen components, frontend and uninstaller';passed=$true})
+        $installedVersion = (Get-Content -LiteralPath (Join-Path $installedDirectory 'public-config.json') -Raw | ConvertFrom-Json).version
+        if ($installedVersion -ne $AgentVersion) { throw 'Installed version differs from explicitly selected release.' }
+        $results.Add(@{name='Installed release version';passed=$true;version=$installedVersion})
         $service = Get-CimInstance Win32_Service -Filter "Name='OpenGuardKids'"
         if ($service.StartName -ne 'LocalSystem' -or $service.StartMode -ne 'Auto') { throw 'Service must run under LocalSystem with automatic startup.' }
-        if ($service.State -ne 'Stopped') { throw 'Unpaired installation must not start monitoring.' }
-        $results.Add(@{name='SCM LocalSystem automatic, stopped before pairing';passed=$true;state=$service.State;start_mode=$service.StartMode;account=$service.StartName})
+        if ($service.State -ne 'Running') { throw 'Service must run the forwarding proxy before pairing.' }
+        $results.Add(@{name='SCM LocalSystem automatic, running';passed=$true;state=$service.State;start_mode=$service.StartMode;account=$service.StartName})
+        $setupReceipt = Get-Content -LiteralPath (Join-Path $dataDirectory 'installer-status.json') -Raw | ConvertFrom-Json
+        if (-not $setupReceipt.passed -or $setupReceipt.operation -ne 'post-install' -or $setupReceipt.result.paired -or -not $setupReceipt.result.dns_system_verified -or $setupReceipt.result.dns_state -ne 'forwarding' -or -not (Test-Path -LiteralPath $snapshotPath)) { throw 'Setup did not verify the unpaired DNS forwarding route and saved original DNS.' }
+        $results.Add(@{name='Installer verified the Windows DNS path in unpaired forwarding mode';passed=$true})
         $recovery = & sc.exe qfailure OpenGuardKids 2>&1 | Out-String
-        if ($LASTEXITCODE -ne 0 -or $recovery -notmatch '60000' -or $recovery -notmatch '120000' -or $recovery -notmatch '300000') { throw 'SCM recovery sequence was not configured.' }
-        $results.Add(@{name='SCM restart recovery 60/120/300 seconds';passed=$true})
+        if ($LASTEXITCODE -ne 0 -or $recovery -notmatch '\b1000\b' -or $recovery -notmatch '\b10000\b' -or $recovery -notmatch '\b30000\b') { throw 'SCM recovery sequence was not configured.' }
+        $results.Add(@{name='SCM restart recovery 1/10/30 seconds';passed=$true})
         $acl = Get-Acl -LiteralPath $dataDirectory
         $allowed = @('S-1-5-18','S-1-5-32-544')
         $writeMask = [Security.AccessControl.FileSystemRights]::Write -bor [Security.AccessControl.FileSystemRights]::Delete -bor [Security.AccessControl.FileSystemRights]::ChangePermissions -bor [Security.AccessControl.FileSystemRights]::TakeOwnership
@@ -81,15 +93,22 @@ try {
         if (($remainingApplication.PSObject.Properties.Name -contains 'ChildSid') -or ($remainingApplication.PSObject.Properties.Name -contains 'InstallPath')) { throw 'Agent enrollment/install registry markers remain after uninstall.' }
         $results.Add(@{name='Uninstaller process, service/task removal and local credential cleanup';passed=$true;exit_code=$process.ExitCode})
         $results.Add(@{name='Agent logon/enrollment/install registry values removed';passed=$true})
+        if ($originalDns) {
+            foreach ($entry in $originalDns) {
+                $adapter = Get-NetAdapter -IncludeHidden | Where-Object { [string]$_.InterfaceGuid -eq [string]$entry.InterfaceGuid }
+                if (-not $adapter) { throw 'Cannot verify an original DNS adapter after removal.' }
+                $family = if ($entry.AddressFamily -eq 2) { 'IPv4' } else { 'IPv6' }
+                $row = Get-DnsClientServerAddress -InterfaceIndex $adapter.InterfaceIndex -AddressFamily $family
+                if ($row.ServerAddresses -contains '127.0.0.1' -or $row.ServerAddresses -contains '::1') { throw 'An Agent-owned DNS binding still points to loopback.' }
+            }
+            $results.Add(@{name='Saved adapters no longer point to the Agent proxy';passed=$true})
+        }
     }
-    $dnsAfter = @(Get-DnsClientServerAddress | Select-Object InterfaceIndex,AddressFamily,ServerAddresses | Sort-Object InterfaceIndex,AddressFamily) | ConvertTo-Json -Depth 5 -Compress
-    if (-not $snapshotBefore -and $dnsBefore -ne $dnsAfter) { throw 'DNS configuration changed unexpectedly during installer-only test.' }
-    $results.Add(@{name='No unexpected DNS adapter modification';passed=$true;snapshot_present_before=$snapshotBefore})
 } catch {
     $failure = $_.Exception.Message
     $results.Add(@{name='Installer lab phase';passed=$false;error=$failure})
 } finally {
-    $receipt = @{checked_at=(Get-Date).ToUniversalTime().ToString('o');action=$Action;scope='Explicit authorized Windows host lab. Installer/service/ACL only; no enrollment, DNS enable, Windows lock or app blocking executed by this harness.';results=$results.ToArray();passed=($null -eq $failure);code_signing='unsigned'}
+    $receipt = @{checked_at=(Get-Date).ToUniversalTime().ToString('o');action=$Action;version=$AgentVersion;scope='Explicit authorized Windows host lab. Clean install/uninstall including DNS setup/restoration. Does not verify browser blocking, enrollment, app blocking or Windows lock.';results=$results.ToArray();passed=($null -eq $failure);code_signing='unsigned'}
     $receipt | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $receiptAbsolute -Encoding UTF8
 }
 if ($failure) { throw $failure }
