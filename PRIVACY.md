@@ -77,7 +77,7 @@ Demo chưa có phân quyền người dùng. Hai route Parent và Child cùng đ
 
 ## Hợp đồng sự kiện theo đề bài
 
-Sự kiện Agent gửi gồm bảy trường dưới đây. Kết quả theo từng luồng Windows, Cloud và giao diện được ghi trong [báo cáo nghiệm thu VMware](docs/testing/ogk-full-acceptance-vm.md).
+Sự kiện Agent gửi gồm bảy trường dưới đây. Kết quả theo từng luồng Windows, Cloud và giao diện được ghi trong bộ hồ sơ nghiệm thu VMware lưu riêng.
 
 | Trường | Mục đích | Thời hạn lưu yêu cầu | Ai được phép xem |
 | --- | --- | --- | --- |

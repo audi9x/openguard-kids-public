@@ -1,18 +1,41 @@
+# Dependencies and generated output
 node_modules/
 dist/
+.venv/
+__pycache__/
+*.py[cod]
 *.tsbuildinfo
 .tmp/
+.build/
+.tools/
+.vercel/
+.archify/
+*.exe
+*.msi
+
+# Local environment and credentials
 .env
 .env.*
 !.env.example
-supabase/functions/.env*
-supabase/.temp/
-supabase/.branches/
-windows-agent/.venv/
-windows-agent/**/__pycache__/
-windows-agent/**/*.sqlite*
-.archify/
+/supabase/functions/.env*
+/supabase/.temp/
+/supabase/.branches/
+.ssh/
+*.pem
+*.key
+*.pfx
+*.p12
+*.dpapi
+*.local.json
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
 
-.vercel
-.env*
-!.env.example
+# Local evidence and drafts
+*.log
+*-results.json
+/docs/report/
+/docs/testing/
+/ui-review/
+/windows-agent/tests/lab/
