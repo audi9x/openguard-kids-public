@@ -165,7 +165,12 @@ def verify_policy(envelope: dict, pinned_public_key: str, child_id: str,
         hostname(rule["hostname"])
         if type(rule.get("enabled")) is not bool:
             raise ValueError("Invalid website rule.")
-    for entry in web.get("classification", []):
+    classification = web.get("classification", [])
+    if not isinstance(classification, list):
+        raise ValueError("Invalid website classification.")
+    for entry in classification:
+        if not isinstance(entry, dict) or "hostname" not in entry:
+            raise ValueError("Invalid website classification entry.")
         hostname(entry["hostname"])
         if entry.get("category") not in CATEGORIES:
             raise ValueError("Invalid website classification.")
@@ -202,13 +207,16 @@ def domain_decision(policy: VerifiedPolicy, query: str, now: datetime) -> Domain
         return DomainDecision(True, "Chính sách ngoại tuyến hết hạn; chế độ mở an toàn.")
     candidates = suffixes if web.get("includeSubdomains") else (name,)
     matched_rules = [rules[domain] for domain in candidates if domain in rules]
-    category = next((classification[domain] for domain in suffixes if domain in classification), "unclassified")
-    # Older signed policies include unclassified in blockedCategories. Preserve
-    # the signed document but never turn a missing classification into denial.
-    category_blocked = category not in {"unclassified", "unknown"} and category in web["blockedCategories"]
+    category = next((classification[domain] for domain in suffixes if domain in classification), None)
+    blocked_categories = web["blockedCategories"]
+    if category is None and classification and "unclassified" in blocked_categories and registrable_domain(name):
+        # Only a lookup in a populated signed catalog can establish a public website is unclassified.
+        category = "unclassified"
+    alias = SAFE_SEARCH.get(name) if web.get("safeSearch") else None
+    search_endpoint = web.get("safeSearch") and (alias or name in SAFE_SEARCH.values())
+    category_blocked = category in blocked_categories and not (category == "unclassified" and search_endpoint)
     if not web.get("enabled", True):
         return DomainDecision(True, "Bộ lọc đang tạm dừng.", skip_cache=bool(matched_rules) or category_blocked)
-    alias = SAFE_SEARCH.get(name) if web.get("safeSearch") else None
     # The conventional www address shares the registered site's approval
     # when subdomain scope is enabled. Other approvals stay exact.
     www_alias_approved = (web.get("includeSubdomains") and name.startswith("www.")
@@ -219,7 +227,11 @@ def domain_decision(policy: VerifiedPolicy, query: str, now: datetime) -> Domain
     if any(matched_rules):
         return DomainDecision(False, "Tên miền thuộc quy tắc chặn do phụ huynh đặt.")
     if category_blocked:
+        if category == "unclassified":
+            return DomainDecision(False, "Website chưa được phân loại và bố mẹ đã bật chặn các website này.")
         return DomainDecision(False, f"Nhóm website {category} đang được phụ huynh giới hạn.")
+    if not classification and "unclassified" in blocked_categories and not search_endpoint:
+        return DomainDecision(True, "Chưa có danh mục phân loại để đối chiếu website.", skip_cache=bool(matched_rules))
     return DomainDecision(True, "Tên miền được chính sách cho phép.", alias, skip_cache=bool(matched_rules))
 
 

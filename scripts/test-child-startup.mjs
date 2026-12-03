@@ -152,6 +152,27 @@ try {
     assert.ok(await mutation.page.getByRole('heading', { name: 'Đã gửi đến bố mẹ', exact: true }).isVisible());
   });
   await mutation.context.close();
+  await check('The child can read an unclassified refusal and report the website for review', async () => {
+    const reason = 'Website chưa được phân loại và bố mẹ đã bật chặn các website này.';
+    const { context, page } = await setup({ status: { notice_history: [{
+      id: 'notice-test', title: 'Website bị chặn', message: 'example.net · ' + reason + ' Người đặt quy tắc: Bố mẹ.',
+      blocked_domain: 'example.net', created_at: new Date().toISOString(),
+    }] } });
+    await page.getByRole('link', { name: /Thông báo gần nhất.*Website bị chặn/ }).click();
+    await page.getByRole('button', { name: 'Đọc thông báo: Website bị chặn' }).click();
+    await page.getByRole('dialog').getByText(reason, { exact: false }).waitFor();
+    await page.goto(base + '/child/requests?agent=1');
+    await page.getByText('Website', { exact: true }).click();
+    await page.getByRole('combobox').fill('example.net');
+    await page.getByRole('button', { name: 'Báo chặn nhầm' }).click();
+    const sent = page.waitForRequest(request => request.url().endsWith('/bridge/requests') && request.method() === 'POST');
+    await page.getByRole('button', { name: 'Gửi yêu cầu', exact: true }).click();
+    const body = (await sent).postDataJSON();
+    assert.equal(body.kind, 'website');
+    assert.equal(body.website, 'example.net');
+    assert.match(body.note, /Báo chặn nhầm/);
+    await context.close();
+  });
   assert.deepEqual(receipt.runtime_errors, []);
 } catch (error) {
   receipt.checks.push({ name: 'Browser verification', passed: false, error: error.message });

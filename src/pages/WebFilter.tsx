@@ -17,7 +17,7 @@ const categories: { value: WebCategory; label: string; description: string }[] =
   { value: 'social', label: 'Mạng xã hội', description: 'Các nền tảng giao tiếp cộng đồng.' },
   { value: 'games', label: 'Trò chơi', description: 'Các website trò chơi trực tuyến.' },
   { value: 'age-restricted', label: 'Không phù hợp lứa tuổi', description: 'Nội dung được phân loại ngoài độ tuổi của con.' },
-  { value: 'unclassified', label: 'Chưa phân loại', description: 'Tên miền chưa có nhóm xác định.' },
+  { value: 'unclassified', label: 'Chặn website chưa phân loại', description: 'Khi bật, những website chưa được hệ thống phân loại sẽ bị hạn chế truy cập, trừ các website được phụ huynh cho phép hoặc thuộc danh sách miễn chặn.' },
 ];
 
 function normalizeHostname(value: string): string | null {
@@ -103,7 +103,7 @@ function WebPolicyDialog({ onClose }: { onClose: () => void }) {
                     <p>{category.description}</p>
                   </div>
                   <LiquidSwitch
-                    label={`Chặn nhóm ${category.label}`}
+                    label={category.value === 'unclassified' ? category.label : `Chặn nhóm ${category.label}`}
                     checked={draft.blockedCategories.includes(category.value)}
                     onCheckedChange={blocked => setDraft(current => ({
                       ...current,
