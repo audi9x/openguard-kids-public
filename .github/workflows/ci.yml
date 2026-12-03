@@ -1,0 +1,56 @@
+name: OpenGuard Kids CI
+
+on:
+  push:
+    branches:
+      - main
+      - team-share/initial-review
+      - 'ci/**'
+      - 'fix/**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web lint, state tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: State tests
+        run: npm run test:state
+      - name: TypeScript and Vite build
+        run: npm run build
+
+  windows-agent:
+    name: Python Windows agent syntax (safe)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r windows-agent/requirements.txt
+      - name: Compile Python sources without running host enforcement
+        run: python -m compileall -q windows-agent/ogk_agent
