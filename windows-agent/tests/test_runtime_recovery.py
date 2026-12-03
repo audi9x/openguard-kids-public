@@ -30,7 +30,7 @@ DEVICE, CHILD = str(uuid.uuid4()), str(uuid.uuid4())
 SID = "S-1-5-21-123"
 
 
-def signed_policy(version=1, *, web=None):
+def signed_policy(version=1, *, web=None, time_policy=None):
     now = datetime.now(timezone.utc)
     document = {
         "timezone": "Asia/Bangkok", "warningsMinutes": [10, 5, 1], "graceSeconds": 60,
@@ -42,6 +42,8 @@ def signed_policy(version=1, *, web=None):
     }
     if web:
         document["web"].update(web)
+    if time_policy:
+        document["time"].update(time_policy)
     payload = json.dumps({"child_id": CHILD, "policy_id": str(uuid.uuid4()), "version": version,
                           "issued_at": now.isoformat(), "expires_at": (now + timedelta(days=7)).isoformat(),
                           "document": document, "actor_name": "Phụ huynh kiểm thử"})
@@ -168,6 +170,21 @@ class RuntimeRecoveryTests(TestCase):
         self.runtime._command(command)
         self.runtime._command(command)
         self.assertEqual(self.runtime.counter.extra_seconds, 900)
+
+    def test_signed_weekly_quota_update_keeps_consumption_bonus_and_all_slots(self):
+        runtime = self.runtime
+        runtime._install_policy(signed_policy(2, time_policy={"weekdayMinutes": 180, "weekendMinutes": 210}))
+        slots = copy.deepcopy(runtime.policy.document["time"]["weeklySlots"])
+        runtime.counter.used_seconds = 735
+        runtime.counter.grant(15)
+        previous = runtime.counter.snapshot()
+        runtime._install_policy(signed_policy(3, time_policy={"weekdayMinutes": 120, "weekendMinutes": 240}))
+        self.assertEqual(self.cache.get("policy_version"), 3)
+        self.assertEqual(runtime.counter.snapshot(), previous)
+        self.assertEqual(runtime.counter.policy.document["time"]["weeklySlots"], slots)
+        monday = datetime(2026, 11, 16, 5, tzinfo=timezone.utc)
+        self.assertEqual(runtime.counter.effective_quota(monday), (120 + 15) * 60)
+        self.assertEqual(runtime.counter.effective_quota(monday + timedelta(days=5)), (240 + 15) * 60)
 
     def test_policy_pair_update_is_atomic_when_encoding_fails(self):
         before = self.cache.get("policy_envelope")
