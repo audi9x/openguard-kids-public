@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useDemo } from '../state/store';
 import type { DemoNotification, DemoState, RequestInput } from '../state/types';
 import type { AuditRecord, PolicyDocument, Report, RequestRecord } from '../live/types';
+import type { HistoryEntry } from './policyHistory';
 import { blockedDomainsForDemo, blockedDomainsForDevice } from './blockedDomains';
 import { matchesAppSubject } from '../lib/activity';
 import AgentHostStatus, { type AgentHostInfo } from './AgentHostStatus';
@@ -26,8 +27,9 @@ interface Snapshot {
   requests: RequestRecord[]; audit: AuditRecord[];
   noticesState?: 'loading' | 'ready' | 'unavailable';
 }
+type ChildState = Omit<DemoState, 'audit'> & { audit: HistoryEntry[] };
 interface ChildData {
-  state: DemoState;
+  state: ChildState;
   agent: boolean;
   blockedDomains: string[];
   status?: AgentStatus;
@@ -60,7 +62,7 @@ function notifications(snapshot: Snapshot): DemoNotification[] {
   ].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 20);
 }
 
-function viewState(snapshot: Snapshot, read: Set<string>): DemoState {
+function viewState(snapshot: Snapshot, read: Set<string>): ChildState {
   const { document } = snapshot.rules;
   const usage = new Map(snapshot.report?.apps.map(app => [app.name, app.seconds / 60]) ?? []);
   const apps = document.apps.map(app => ({ ...app, usedMinutes: [...usage].reduce(
@@ -96,11 +98,7 @@ function viewState(snapshot: Snapshot, read: Set<string>): DemoState {
       delivery: request.delivery, deliveryError: request.delivery_error,
     })),
     notifications: notifications(snapshot).map(item => ({ ...item, read: read.has(item.id) })),
-    audit: snapshot.audit.map(entry => ({
-      id: entry.id, at: entry.at, actor: entry.actor, summary: entry.action,
-      before: typeof entry.before === 'string' ? entry.before : JSON.stringify(entry.before),
-      after: typeof entry.after === 'string' ? entry.after : JSON.stringify(entry.after), revision: entry.revision,
-    })),
+    audit: snapshot.audit,
     domainUsage: snapshot.report?.domains.map(domain => ({ hostname: domain.hostname, minutes: 0, blocked: domain.blocked, queries: domain.queries })) ?? [],
     activity: [],
     reports: { today: snapshot.report?.chart.map(point => ({ label: point.label, minutes: point.seconds / 60 })) ?? [], week: [], month: [] },

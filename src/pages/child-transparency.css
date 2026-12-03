@@ -37,10 +37,8 @@
 .child-rule-facts dd { margin-top: 3px; color: #4c6b54; font-weight: 550; }
 .child-week-summary > li { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; padding-block: 5px; }
 .child-audit-list > li:first-child { padding-top: 0; }
-.child-audit-list > li > p { font-size: 11px; margin-block: 3px 7px; }
-.child-audit-list dl > div { display: grid; grid-template-columns: 37px minmax(0, 1fr); gap: 8px; margin-top: 5px; }
-.child-audit-list dt { color: #56775a; font-size: 12px; }
-.child-audit-list dd { white-space: pre-wrap; }
+.child-audit-list > li > p { margin-block: 4px; }
+.child-audit-list small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
 .child-policy-history > .pager { margin-top: 12px; padding-bottom: 0; }
 .child-policy-history .empty-state { padding: 18px 6px; }
 .child-policy-history .empty-state h3 { display: block; font-size: 15px; }

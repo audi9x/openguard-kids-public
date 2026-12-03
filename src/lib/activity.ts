@@ -27,7 +27,7 @@ export function matchesAppSubject(subject: string, app: Pick<DemoState['apps'][n
   return app.name.toLowerCase() === name || app.processName?.toLowerCase() === name;
 }
 
-export function reportApplications(report: Report, state: DemoState) {
+export function reportApplications(report: Report, state: Pick<DemoState, 'apps'>) {
   return report.apps.map(app => {
     const rule = state.apps.find(rule => matchesAppSubject(app.name, rule));
     const executable = activityIdentity(rule?.processName || app.name);

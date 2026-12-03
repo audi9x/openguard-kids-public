@@ -1,38 +1,28 @@
 import { activityIdentity, dnsDomainCount, rankDnsDomains, reportApplications } from '../lib/activity';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { LiquidDialog, LiquidSegmented } from '@liquefy-ui/react';
-import { AppWindow, BookOpenCheck, Globe2, History } from 'lucide-react';
+import { AppWindow, BookOpenCheck, Clock3, Globe2, History } from 'lucide-react';
 import { AppMark, Button, EmptyState, Pager } from '../components/ui';
 import { fullDate, minutes, shortTime, usageDuration } from '../lib/format';
 import { isExemptHostname } from '../state/store';
 import { useChildData as useDemo } from '../child/ChildData';
-import type { WebCategory } from '../state/types';
+import { allowedPeriods, categoryNames as categories, describeHistory, weekDays as days, type HistoryEntry } from '../child/policyHistory';
 
-const categories: Record<WebCategory, string> = {
-  education: 'Giáo dục',
-  entertainment: 'Giải trí',
-  social: 'Mạng xã hội',
-  games: 'Trò chơi',
-  'age-restricted': 'Không phù hợp lứa tuổi',
-  unclassified: 'Chưa phân loại',
+const historyGroups = {
+  time: { title: 'Thời gian sử dụng', Icon: Clock3 }, web: { title: 'Quy tắc website', Icon: Globe2 },
+  app: { title: 'Quy tắc ứng dụng', Icon: AppWindow }, policy: { title: 'Nhật ký gia đình', Icon: History },
 };
-const days = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
 
-function slotTime(slot: number) {
-  return `${Math.floor(slot / 2).toString().padStart(2, '0')}:${slot % 2 ? '30' : '00'}`;
-}
-
-function allowedPeriods(slots: boolean[]) {
-  const periods: string[] = [];
-  let start = -1;
-  for (let slot = 0; slot <= slots.length; slot += 1) {
-    if (slots[slot] && start === -1) start = slot;
-    if (!slots[slot] && start !== -1) {
-      periods.push(`${slotTime(start)}–${slotTime(slot)}`);
-      start = -1;
-    }
-  }
-  return periods.length ? periods.join(', ') : 'Chưa có giờ được phép';
+function HistoryItem({ entry }: { entry: HistoryEntry }) {
+  const { group, actor, lines } = describeHistory(entry);
+  const { title, Icon } = historyGroups[group];
+  return <li>
+    <h4><Icon size={15} aria-hidden="true" />{title}</h4>
+    {lines.map((line, index) => <p key={index}>{line}</p>)}
+    <small>{actor && <span>{actor} · </span>}{Number.isFinite(Date.parse(entry.at))
+      ? <time dateTime={entry.at}>{shortTime(entry.at)} · {fullDate(entry.at)}</time>
+      : 'Chưa rõ thời điểm'}</small>
+  </li>;
 }
 
 export default function ChildTransparencyDialog({ onClose }: { onClose: () => void }) {
@@ -41,7 +31,8 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
   const [page, setPage] = useState(1);
   const pageSize = 3;
   const currentPage = Math.min(page, Math.max(1, Math.ceil(state.audit.length / pageSize)));
-  const audit = state.audit.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const ordered = useMemo(() => [...state.audit].sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)), [state.audit]);
+  const audit = ordered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const apps = agent ? report ? reportApplications(report, state).slice(0, 10) : []
     : [...state.apps].filter(app => app.usedMinutes > 0).sort((first, second) => second.usedMinutes - first.usedMinutes).slice(0, 10)
       .map(app => ({ ...app, icon: app.processName || app.id }));
@@ -127,11 +118,7 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
         {section === 'history' && <section className="child-transparency-section child-policy-history">
           <h3><History size={17} />Lịch sử đổi quy tắc</h3>
           {audit.length ? <ol className="child-audit-list">
-            {audit.map(entry => <li key={entry.id}>
-              <strong>{entry.summary}</strong>
-              <p>{entry.actor} · <time dateTime={entry.at}>{shortTime(entry.at)} · {fullDate(entry.at)}</time> · phiên bản {entry.revision}</p>
-              <dl><div><dt>Trước</dt><dd>{entry.before || 'Chưa có'}</dd></div><div><dt>Sau</dt><dd>{entry.after || 'Chưa có'}</dd></div></dl>
-            </li>)}
+            {audit.map(entry => <HistoryItem key={entry.id} entry={entry} />)}
           </ol> : <EmptyState icon={<History />} title="Chưa có thay đổi quy tắc" description="Khi bố mẹ đổi quy tắc, con sẽ xem được ai thay đổi và nội dung trước, sau tại đây." />}
           <Pager page={currentPage} total={state.audit.length} pageSize={pageSize} onChange={setPage} />
         </section>}
