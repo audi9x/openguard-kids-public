@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 
 ASSET_MANIFEST = "frontend-asset-manifest.json"
@@ -230,8 +231,14 @@ def main():
         raise SystemExit("GUI frontend/public config smoke failed.")
     outputs.append({"component": "gui", "passed": True, "evidence": gui})
     inno_source = digest(root / "packaging" / "OpenGuardKids.iss")
-    options = ["/O" + str(output)] if args.candidate else []
-    subprocess.run([str(compiler), "--quiet-progress", *options, str(root / "packaging" / "OpenGuardKids.iss")], cwd=root / "packaging", check=True, env=environment)
+    # Inno's resource writer can fail on the workspace volume (Win32 error 110).
+    # Complete compilation in a fresh temporary directory before copying the EXE.
+    with tempfile.TemporaryDirectory(prefix="ogk-inno-") as staging:
+        subprocess.run([str(compiler.resolve()), "--quiet-progress", "/O" + staging,
+                        str(root / "packaging" / "OpenGuardKids.iss")],
+                       cwd=root / "packaging", check=True, env=environment)
+        output.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(staging) / "OpenGuardKids-Setup.exe", output / "OpenGuardKids-Setup.exe")
     if agent_inputs(root) != frozen_source or frontend_inputs(root.parent) != frontend_source or digest(root / "packaging" / "OpenGuardKids.iss") != inno_source or not verify_frontend(frozen / "frontend", asset_manifest):
         raise SystemExit("Build inputs changed during compilation. Artifact is not verified; freeze source and rebuild.")
     if previous_releases(root, version) != preserved_releases:
