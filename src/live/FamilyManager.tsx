@@ -15,7 +15,7 @@ export function FamilyManager({ onClose }: { onClose?: () => void }) {
   const connection = useFamilyConnection();
   const navigate = useNavigate();
   const [name, setName] = useState('');
-  const [age, setAge] = useState(10);
+  const [age, setAge] = useState('10');
   const [deviceName, setDeviceName] = useState('');
   const [enrollment, setEnrollment] = useState<{ code: string; expires_at: string } | null>(null);
   const [now, setNow] = useState(Date.now);
@@ -37,7 +37,7 @@ export function FamilyManager({ onClose }: { onClose?: () => void }) {
   async function create(event: FormEvent) {
     event.preventDefault();
     setError('');
-    try { await connection.createChild(name.trim(), age, creationId); setCreationId(crypto.randomUUID()); setName(''); setEnrollment(null); }
+    try { await connection.createChild(name.trim(), Number(age), creationId); setCreationId(crypto.randomUUID()); setName(''); setEnrollment(null); }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Chưa tạo được hồ sơ.'); }
   }
   async function enroll(event: FormEvent) {
@@ -79,7 +79,7 @@ export function FamilyManager({ onClose }: { onClose?: () => void }) {
     {child && <AgentDownload />}
     <form className="family-create-form" onSubmit={create}>
       <h3>Thêm hồ sơ trẻ</h3>
-      <div className="family-context-fields"><LiquidTextField label="Tên của trẻ" minLength={2} maxLength={30} required value={name} onChange={event => { setName(event.target.value); setCreationId(crypto.randomUUID()); }} /><LiquidTextField label="Tuổi của trẻ" type="number" min={3} max={18} step={1} required value={age} onChange={event => { setAge(Number(event.target.value)); setCreationId(crypto.randomUUID()); }} /></div>
+      <div className="family-context-fields"><LiquidTextField label="Tên của trẻ" minLength={2} maxLength={30} required value={name} onChange={event => { setName(event.target.value); setCreationId(crypto.randomUUID()); }} /><LiquidTextField label="Tuổi của trẻ" type="number" min={3} max={18} step={1} required value={age} onChange={event => { setAge(event.target.value); setCreationId(crypto.randomUUID()); }} /></div>
       <Button type="submit" tone="quiet" disabled={connection.busy}>Tạo hồ sơ</Button>
     </form>
     {child && <form className="family-create-form" onSubmit={enroll}>
@@ -113,7 +113,7 @@ export function ParentGate({ children }: { children: React.ReactNode }) {
     return <main className="account-screen"><Panel className="account-panel"><h1>Đang tải gia đình</h1><p role="status">Đang xác minh phiên và tải dữ liệu từ máy chủ…</p></Panel></main>;
   }
   if (connection.status === 'error') {
-    return <main className="account-screen"><Panel className="account-panel"><h1>Chưa tải được dữ liệu</h1><p role="alert">{connection.error}</p><div className="dialog-actions"><Button onClick={() => window.location.reload()}>Thử lại</Button><Button tone="quiet" onClick={() => connection.enterDemo()}>Xem bản demo</Button></div></Panel></main>;
+    return <main className="account-screen"><Panel className="account-panel"><h1>Chưa tải được dữ liệu</h1><p role="alert">{connection.error}</p><div className="dialog-actions"><Button onClick={() => window.location.reload()}>Thử lại</Button><Button tone="quiet" onClick={() => { void connection.enterDemo().catch(() => { /* mutate reports this error through connection.error */ }); }}>Xem bản demo</Button></div></Panel></main>;
   }
   if (!connection.loaded?.view) {
     return <main className="account-screen"><Panel className="account-panel family-setup-panel"><h1>Gia đình của bạn</h1><p className="account-intro">Tạo hồ sơ trẻ rồi ghép Agent để bắt đầu nhận dữ liệu thật.</p><FamilyManager /></Panel></main>;

@@ -102,7 +102,7 @@ function cleaned(value: string, label: string, min = 2, max = 60) {
   return result;
 }
 
-function validTimePolicy(value: unknown): value is TimePolicy {
+export function validTimePolicy(value: unknown): value is TimePolicy {
   return record(value) && minutes(value.weekdayMinutes) && value.weekdayMinutes >= 1
     && minutes(value.weekendMinutes) && value.weekendMinutes >= 1
     && Array.isArray(value.weeklySlots) && value.weeklySlots.length === 7

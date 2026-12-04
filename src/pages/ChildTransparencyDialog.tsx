@@ -26,7 +26,7 @@ function HistoryItem({ entry }: { entry: HistoryEntry }) {
 }
 
 export default function ChildTransparencyDialog({ onClose }: { onClose: () => void }) {
-  const { state, agent, report } = useDemo();
+  const { state, agent, report, reportUnavailable } = useDemo();
   const [section, setSection] = useState('today');
   const [page, setPage] = useState(1);
   const pageSize = 3;
@@ -66,6 +66,7 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
         {section === 'today' && <>
           <section className="child-transparency-section">
             <h3>Hôm nay em đã dùng gì</h3>
+            {reportUnavailable && <p role="alert">Chưa cập nhật được báo cáo. Con có thể thử lại sau.</p>}
             <p>Con đã dùng máy tính {minutes(state.device.usedMinutes)}.</p>
             <h4><AppWindow size={15} />Ứng dụng dùng nhiều nhất</h4>
             {apps.length ? <ul className="child-usage-list" aria-label="Thời gian theo ứng dụng của con">

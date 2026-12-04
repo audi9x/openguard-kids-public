@@ -6,6 +6,7 @@ import type { AuditRecord, PolicyDocument, Report, RequestRecord } from '../live
 import type { HistoryEntry } from './policyHistory';
 import { blockedDomainsForDemo, blockedDomainsForDevice } from './blockedDomains';
 import { matchesAppSubject } from '../lib/activity';
+import { checkPolicy, checkReport, checkRequests } from '../live/viewData';
 import AgentHostStatus, { type AgentHostInfo } from './AgentHostStatus';
 import ChildStartupHome from './ChildStartupHome';
 import type { DnsStatus } from './presentation';
@@ -26,6 +27,7 @@ interface Snapshot {
   status: AgentStatus; rules: BridgeRules; report: Report | null;
   requests: RequestRecord[]; audit: AuditRecord[];
   noticesState?: 'loading' | 'ready' | 'unavailable';
+  reportUnavailable?: boolean;
 }
 type ChildState = Omit<DemoState, 'audit'> & { audit: HistoryEntry[] };
 interface ChildData {
@@ -37,6 +39,7 @@ interface ChildData {
   bridgeError?: string;
   bridgeIssue?: 'bridge' | 'ipc' | 'policy';
   noticesState?: Snapshot['noticesState'];
+  reportUnavailable?: boolean;
   openStatus?(): void;
   actions: {
     submitRequest(input: RequestInput): string | Promise<string>;
@@ -157,8 +160,10 @@ function AgentChildProvider({ children }: { children: ReactNode }) {
       if (signal.aborted) return;
       phase = 'policy';
       if (!rules.document || !status.device_id) throw new Error('Agent chưa có chính sách hợp lệ. Con nhờ bố mẹ kiểm tra ghép đôi.');
+      checkPolicy(rules.document);
       setSnapshot(current => ({ status, rules,
         report: current?.status.device_id === status.device_id ? current.report : null,
+        reportUnavailable: current?.status.device_id === status.device_id && current.reportUnavailable,
         requests: current?.status.device_id === status.device_id ? current.requests : [],
         audit: current?.status.device_id === status.device_id ? current.audit : [],
         noticesState: current?.status.device_id === status.device_id ? current.noticesState : 'loading',
@@ -172,18 +177,22 @@ function AgentChildProvider({ children }: { children: ReactNode }) {
       const revisionAtRead = requestRevision.current;
       const optional = await Promise.allSettled([
         call<Cached<Report>>('reports', undefined, signal).then(result => {
+          if (result.data != null) checkReport(result.data);
           if (!signal.aborted) setSnapshot(current => current?.status.device_id === status.device_id ? { ...current, report: result.data } : current);
         }),
         call<Cached<{ requests: RequestRecord[] }>>('requests', undefined, signal).then(result => {
+          if (result.data != null) checkRequests(result.data.requests);
           if (!signal.aborted && requestRevision.current === revisionAtRead) setSnapshot(current => current?.status.device_id === status.device_id ? { ...current, requests: result.data?.requests ?? [] } : current);
         }),
         call<Cached<{ entries: AuditRecord[] }>>('audit', undefined, signal).then(result => {
+          if (result.data != null && !Array.isArray(result.data.entries)) throw new Error('Nhật ký chưa hợp lệ.');
           if (!signal.aborted) setSnapshot(current => current?.status.device_id === status.device_id ? { ...current, audit: result.data?.entries ?? [] } : current);
         }),
       ]);
       historyRefreshing.current = false;
       if (!signal.aborted) setSnapshot(current => current?.status.device_id === status.device_id
-        ? { ...current, noticesState: optional[1].status === 'fulfilled' && optional[2].status === 'fulfilled' ? 'ready' : 'unavailable' } : current);
+        ? { ...current, reportUnavailable: optional[0].status === 'rejected',
+          noticesState: optional[1].status === 'fulfilled' && optional[2].status === 'fulfilled' ? 'ready' : 'unavailable' } : current);
     } catch (cause) {
       if (!signal.aborted) {
         setIssue(phase);
@@ -214,13 +223,14 @@ function AgentChildProvider({ children }: { children: ReactNode }) {
     onStatus={() => setTechnical(true)} onRefresh={() => { setLoading(true); void refresh(); }} onPair={() => setTechnical(true)} />;
 
   const value: ChildData = {
-    state: viewState(snapshot, read), agent: true, status: snapshot.status, report: snapshot.report,
+    state: viewState(snapshot, read), agent: true, status: snapshot.status, report: snapshot.report, reportUnavailable: snapshot.reportUnavailable,
     bridgeError: error, bridgeIssue: issue, noticesState: snapshot.noticesState, openStatus: () => setTechnical(true),
     blockedDomains: blockedDomainsForDevice(snapshot.report, snapshot.status.child_id, snapshot.status.device_id,
       snapshot.status.notice_history?.flatMap(notice => notice.blocked_domain ? [notice.blocked_domain] : []).reverse()),
     actions: {
       async submitRequest(input) {
         const result = await call<RequestRecord>('requests', { ...input, app_id: input.appId });
+        checkRequests([result]);
         requestRevision.current++;
         setSnapshot(current => current ? { ...current, requests: [result, ...current.requests.filter(item => item.id !== result.id)] } : current);
         return result.id;

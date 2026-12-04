@@ -18,6 +18,7 @@ import { Button, EmptyState } from './components/ui';
 import { FamilyProvider } from './live/FamilyProvider';
 import AuthPage from './live/AuthPage';
 import { ParentGate } from './live/FamilyManager';
+import { PageBoundary } from './components/PageBoundary';
 
 function subscribeMotion(listener: () => void) { const query = matchMedia('(prefers-reduced-motion: reduce)'); query.addEventListener('change', listener); return () => query.removeEventListener('change', listener); }
 function NotFound() { return <div className="not-found"><EmptyState title="Không tìm thấy trang này" description="Bạn có thể quay về không gian gia đình." /><Button onClick={() => { window.location.href = '/parent/overview'; }}>Về Tổng quan</Button></div>; }
@@ -39,4 +40,4 @@ function App() {
   </LiquefyProvider>;
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(<App />);
+ReactDOM.createRoot(document.getElementById('root')!).render(<PageBoundary><App /></PageBoundary>);

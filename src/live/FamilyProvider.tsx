@@ -6,6 +6,7 @@ import type { DemoActions, DemoState, ReportPeriod } from '../state/types';
 import { ApiError, FamilyApi } from './api';
 import type { Account, AuditRecord, ChildRecord, CommandRecord, DeviceRecord, Family, PolicyDocument, PolicyRecord, Report, Session } from './types';
 import { eventLabels } from './eventLabels';
+import { checkPolicy, checkReport, checkRequests } from './viewData';
 
 type Mode = 'demo' | 'live';
 type FamilyActions = { [Key in keyof DemoActions]: (...args: Parameters<DemoActions[Key]>) => ReturnType<DemoActions[Key]> | Promise<ReturnType<DemoActions[Key]>> };
@@ -132,9 +133,10 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     const requestId = ++generation.current;
     const family = await api.request<Family>('/family');
-    if (!family.parent || !Array.isArray(family.children) || !Array.isArray(family.devices) || !Array.isArray(family.policies)) {
+    if (!family?.parent || !Array.isArray(family.children) || !Array.isArray(family.devices) || !Array.isArray(family.policies)) {
       throw new ApiError(502, 'invalid_family', 'Dữ liệu gia đình từ máy chủ chưa hợp lệ.');
     }
+    checkRequests(family.requests);
     const preference = choice ?? (current.current ? { childId: current.current.child?.id, deviceId: current.current.device?.id } : storedChoice(user.id));
     const activeChildren = family.children.filter(child => !child.deleted_at);
     const child = activeChildren.find(item => item.id === preference.childId) ?? activeChildren[0] ?? null;
@@ -144,12 +146,15 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     let reports: Reports | null = null;
     let audit: AuditRecord[] = [];
     if (child && policy) {
+      checkPolicy(policy.document);
       const [today, week, month, history] = await Promise.all([
         api.request<Report>(`/reports?child_id=${encodeURIComponent(child.id)}&period=today`),
         api.request<Report>(`/reports?child_id=${encodeURIComponent(child.id)}&period=week`),
         api.request<Report>(`/reports?child_id=${encodeURIComponent(child.id)}&period=month`),
         api.request<{ entries: AuditRecord[] }>(`/audit?child_id=${encodeURIComponent(child.id)}`),
       ]);
+      [today, week, month].forEach(checkReport);
+      if (!Array.isArray(history?.entries)) throw new Error('Nhật ký chưa hợp lệ. Vui lòng tải lại.');
       reports = { today, week, month };
       audit = history.entries;
     }

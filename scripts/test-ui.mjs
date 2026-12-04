@@ -220,6 +220,8 @@ try {
     await parent.getByLabel('Tên phụ huynh', { exact: true }).fill('Minh Nguyễn');
     await parent.getByLabel('Email', { exact: true }).fill('minh.demo@example.com');
     await parent.getByLabel('Tên của con', { exact: true }).fill('An Nhiên');
+    await parent.getByLabel('Độ tuổi', { exact: true }).fill('');
+    assert.equal(await parent.getByLabel('Độ tuổi', { exact: true }).inputValue(), '');
     await parent.getByLabel('Độ tuổi', { exact: true }).fill('11');
     await parent.getByLabel('Thiết bị liên kết', { exact: true }).fill('An-Laptop');
     await parent.getByRole('switch', { name: 'Nhận thông báo từ con', exact: true }).click();
