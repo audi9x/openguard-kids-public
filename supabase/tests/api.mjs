@@ -150,7 +150,10 @@ async function commandSubscription(device, policyScope = {}) {
       async policyChanged(version) {
         const change = await waitFor(message => message.topic === policyTopic && message.event === 'broadcast'
           && message.payload?.event === 'policy_changed' && message.payload?.payload?.version === version, 'signed policy notification');
-        assert.deepEqual(change.payload.payload, { version });
+        // Realtime can append the broadcast row ID to the wakeup payload.
+        const { id, ...payload } = change.payload.payload;
+        if (id !== undefined) assert.match(id, /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);
+        assert.deepEqual(payload, { version });
       },
       close() { socket.close(); },
     };

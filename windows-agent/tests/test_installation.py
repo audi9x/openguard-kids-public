@@ -1,6 +1,8 @@
 """Installer guard regressions; no service, account, adapter or DNS modifications."""
 
 from pathlib import Path
+from base64 import b64encode
+from datetime import datetime, timedelta, timezone
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
@@ -8,7 +10,7 @@ import json
 import os
 import threading
 
-from ogk_agent.config import default_data_dir, public_release
+from ogk_agent.config import RELEASE_CA, default_data_dir, public_release
 from ogk_agent.enrollment import companion_instance_guard, enroll_device, standard_account, start_service_for_companion
 from ogk_agent.installation import (InstallationError, SERVICE_STOP_TIMEOUT_SECONDS, installation_phase,
                                    missing_task_error, prepare_install, register_service, stop_service, uninstall)
@@ -59,6 +61,47 @@ class InstallationSafetyTests(TestCase):
             path.write_text(json.dumps({"version": "0.1.0", "service_role_key": "must-not-package"}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "unsupported fields"):
                 public_release(path)
+
+    def test_local_public_release_resolves_only_its_bundled_public_ca(self):
+        from cryptography import x509
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding
+        from cryptography.x509.oid import NameOID
+
+        signer = Ed25519PrivateKey.generate()
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Installer test CA")])
+        now = datetime.now(timezone.utc)
+        builder = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
+                   .public_key(signer.public_key()).serial_number(x509.random_serial_number())
+                   .not_valid_before(now - timedelta(days=1)).not_valid_after(now + timedelta(days=1)))
+        value = {
+            "version": "0.1.8", "supabase_url": "https://192.168.67.1:8443",
+            "anon_key": "sb_publishable_fixture", "certificate_sha256": "1" * 64,
+            "policy_public_key": b64encode(signer.public_key().public_bytes_raw()).decode(),
+        }
+        with TemporaryDirectory(dir=TEST_TEMP) as directory:
+            config = Path(directory) / "public-config.json"
+            bundled = config.with_name(RELEASE_CA)
+            ca = builder.add_extension(x509.BasicConstraints(ca=True, path_length=0), True).sign(signer, None).public_bytes(Encoding.PEM)
+            leaf = builder.add_extension(x509.BasicConstraints(ca=False, path_length=None), True).sign(signer, None).public_bytes(Encoding.PEM)
+            config.write_text(json.dumps(value), encoding="utf-8")
+            self.assertNotIn("ca_file", public_release(config))
+            bundled.write_bytes(ca)
+            config.write_text(json.dumps({**value, "ca_file": RELEASE_CA}), encoding="utf-8")
+            self.assertEqual(public_release(config)["ca_file"], str(bundled.resolve()))
+            for contents in (ca + ca, ca + b"-----BEGIN PRIVATE KEY-----\n", leaf):
+                bundled.write_bytes(contents)
+                with self.assertRaises(ValueError):
+                    public_release(config)
+            bundled.write_bytes(ca)
+            for invalid in ("../lan-ca.pem", str(bundled.resolve()), None):
+                config.write_text(json.dumps({**value, "ca_file": invalid}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "bundled lan-ca.pem"):
+                    public_release(config)
+            config.write_text(json.dumps({**value, "ca_file": RELEASE_CA}), encoding="utf-8")
+            bundled.unlink()
+            with self.assertRaisesRegex(ValueError, "missing or redirected"):
+                public_release(config)
 
     def test_windows_data_directory_ignores_untrusted_environment_override(self):
         before = default_data_dir()

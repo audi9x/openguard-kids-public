@@ -6,7 +6,6 @@ import ctypes
 import json
 import os
 import re
-import subprocess
 import sys
 import threading
 
@@ -113,6 +112,17 @@ def enroll_device(child_sid: str, code: str, device_name: str, release_path: Pat
     finish_enrollment(config, launch=launch)
 
 
+def interactive_pairing_window():
+    from .launcher import LauncherError
+    from .windows import primary_session_sid
+    require_admin()
+    protected_installation()
+    sid = primary_session_sid(os.getpid())
+    if not sid:
+        raise LauncherError("Hãy mở cửa sổ ghép thiết bị từ phiên Windows của con.")
+    enrollment_window(sid)
+
+
 def enrollment_window(child_sid: str):
     require_admin()
     import tkinter as tk
@@ -120,6 +130,9 @@ def enrollment_window(child_sid: str):
     account = standard_account(child_sid)
     root = tk.Tk()
     root.title("OpenGuard Kids — Kết nối thiết bị")
+    icon = installation_dir() / "openguard.ico"
+    if icon.is_file():
+        root.iconbitmap(str(icon))
     root.geometry("500x445")
     root.resizable(False, False)
     root.configure(background="#f4f8f3")
@@ -144,9 +157,10 @@ def enrollment_window(child_sid: str):
     row = tk.Frame(pane, bg="#f4f8f3")
     row.pack(fill="x", side="bottom")
     pending = False
+    paired = False
 
     def complete(error=None):
-        nonlocal pending
+        nonlocal pending, paired
         pending = False
         code.set("")
         submit_button.configure(state="normal")
@@ -156,7 +170,8 @@ def enrollment_window(child_sid: str):
             status.set(error)
             status_label.configure(fg="#9a5c4b")
         else:
-            messagebox.showinfo("Đã kết nối gia đình", "Thiết bị đã ghép với phụ huynh. Biểu tượng OpenGuard Kids mở trong phiên của con. Windows Service tự nhận chính sách đã ký cho lọc DNS toàn máy.", parent=root)
+            paired = True
+            messagebox.showinfo("Đã kết nối gia đình", "Máy tính đã ghép với gia đình. Chọn OK để mở OpenGuard Kids trong phiên của con.", parent=root)
             root.destroy()
 
     def submit():
@@ -205,6 +220,9 @@ def enrollment_window(child_sid: str):
     root.protocol("WM_DELETE_WINDOW", lambda: root.destroy() if not pending else None)
     code_entry.focus_set()
     root.mainloop()
+    if paired:
+        from .launcher import open_interactive_ui
+        open_interactive_ui(child_sid)
 
 
 def request_pairing():
@@ -219,9 +237,8 @@ def request_pairing():
         raise RuntimeError("Thiết bị đã có liên kết; liên kết hiện có được giữ nguyên.")
     if service_start_configuration() == 4:
         raise RuntimeError("Service đang bị vô hiệu hóa vì an toàn. Phụ huynh cần kiểm tra bằng quyền Administrator trước khi ghép.")
-    admin = installation_dir() / "OpenGuardKidsAdmin.exe"
-    parameters = subprocess.list2cmdline(["enroll-ui", "--child-sid", sid])
-    result = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(admin), parameters, str(installation_dir()), 1)
+    gui = installation_dir() / "OpenGuardKids.exe"
+    result = ctypes.windll.shell32.ShellExecuteW(None, "runas", str(gui), "--pair-device", str(installation_dir()), 1)
     if result <= 32:
         raise RuntimeError("Ghép thiết bị cần sự chấp thuận Administrator. Giao diện xem vẫn có thể sử dụng mà không cần UAC.")
     return {"pairing_window_requested": True}

@@ -97,17 +97,43 @@ def frontend_dir() -> Path:
     return root / "frontend" if getattr(sys, "frozen", False) else root.parent / "dist"
 
 
+RELEASE_CA = "lan-ca.pem"
+
+
+def release_ca(source: Path, name: str) -> Path:
+    """Accept only a public CA certificate shipped beside the protected release metadata."""
+    from cryptography import x509
+
+    if name != RELEASE_CA:
+        raise ValueError("Release CA must be the bundled lan-ca.pem.")
+    path = source.with_name(RELEASE_CA)
+    if path.is_symlink() or path.is_junction() or not path.is_file():
+        raise ValueError("Release CA is missing or redirected.")
+    pem = path.read_bytes().strip()
+    if not re.fullmatch(rb"-----BEGIN CERTIFICATE-----[\r\nA-Za-z0-9+/=]+-----END CERTIFICATE-----", pem):
+        raise ValueError("Release CA must contain exactly one public certificate.")
+    try:
+        constraints = x509.load_pem_x509_certificate(pem).extensions.get_extension_for_class(x509.BasicConstraints)
+    except x509.ExtensionNotFound as error:
+        raise ValueError("Release certificate is not a CA.") from error
+    if not constraints.value.ca:
+        raise ValueError("Release certificate is not a CA.")
+    return path.resolve()
+
+
 def public_release(path: Path | None = None) -> dict:
     """Load public build metadata; credentials are never accepted by this format."""
     source = path or (installation_dir() / "public-config.json" if getattr(sys, "frozen", False) else installation_dir() / "release" / "public-config.json")
     value = json.loads(source.read_text(encoding="utf-8"))
-    allowed = {"version", "supabase_url", "anon_key", "certificate_sha256", "policy_public_key", "dns_upstream"}
+    allowed = {"version", "supabase_url", "anon_key", "certificate_sha256", "policy_public_key", "dns_upstream", "ca_file"}
     if not isinstance(value, dict) or not set(value).issubset(allowed):
         raise ValueError("Release configuration contains unsupported fields.")
     if not re.fullmatch(r"\d+\.\d+\.\d+", value.get("version", "")):
         raise ValueError("Release version must use a three-part version number.")
     if not value.get("policy_public_key"):
         raise ValueError("Release configuration must independently pin the policy verification key.")
+    if "ca_file" in value:
+        value["ca_file"] = str(release_ca(source, value["ca_file"]))
     Config(**{key: item for key, item in value.items() if key != "version"}, child_sid="S-1-5-21-1-1-1-1000")
     key = value["anon_key"]
     if key.startswith("eyJ"):

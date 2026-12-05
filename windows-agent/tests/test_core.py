@@ -335,6 +335,42 @@ class DNSNetworkTests(TestCase):
         self.assertEqual(self.query("truncated.example.org").header.rcode, RCODE.NOERROR)
         self.assertIn(("truncated.example.org.", True), self.received)
 
+    def test_uncategorized_toggle_and_precedence_over_udp_and_tcp(self):
+        doc = copy.deepcopy(policy().document)
+        web = doc["web"]
+        web.update(classification=[{"hostname": "games.example.net", "category": "games"},
+                                   {"hostname": "study.example.net", "category": "education"},
+                                   {"hostname": "pending.example.net", "category": "unclassified"}],
+                   approvedDomains=["example.org"], blockedCategories=["games", "unclassified"])
+        resolver = self.proxy.resolver
+        current = policy(doc)
+        resolver.policy_getter = lambda: current
+        resolver.infrastructure_domains = frozenset({"sync.example.net"})
+        decisions = []
+        resolver.on_query = lambda name, allowed, reason, _: decisions.append((name, allowed, reason))
+        for tcp in (False, True):
+            for name in ("new.example.net", "www.new.example.net", "pending.example.net",
+                         "www.games.example.net", "www.example.com"):
+                with self.subTest(name=name, tcp=tcp):
+                    self.assertEqual(self.query(name, tcp=tcp).header.rcode, RCODE.REFUSED)
+            for name in ("study.example.net", "example.org", "www.example.org", "www.tongdai111.vn",
+                         "school.example.edu", "sync.example.net", "printer.local", "1.0.0.127.in-addr.arpa"):
+                with self.subTest(name=name, tcp=tcp):
+                    self.assertEqual(self.query(name, tcp=tcp).header.rcode, RCODE.NOERROR)
+            self.assertEqual(str(self.query("www.google.com", tcp=tcp).rr[0].rdata), "forcesafesearch.google.com.")
+            self.assertEqual(self.query("forcesafesearch.google.com", tcp=tcp).header.rcode, RCODE.NOERROR)
+        self.assertTrue(any(name == "new.example.net" and not allowed and "chưa được phân loại" in reason
+                            for name, allowed, reason in decisions))
+        self.assertFalse(any(name == "sync.example.net" for name, _, _ in decisions))
+        self.assertNotIn(("new.example.net.", False), self.received)
+        web["blockedCategories"] = ["games"]
+        current = policy(doc)
+        for tcp in (False, True):
+            self.assertEqual(self.query("new.example.net", tcp=tcp).header.rcode, RCODE.NOERROR)
+            self.assertEqual(self.query("pending.example.net", tcp=tcp).header.rcode, RCODE.NOERROR)
+            self.assertEqual(self.query("games.example.net", tcp=tcp).header.rcode, RCODE.REFUSED)
+            self.assertEqual(self.query("example.com", tcp=tcp).header.rcode, RCODE.REFUSED)
+
     def test_fixture_fifty_domains_and_twenty_school_exemptions(self):
         # These are controlled reserved-domain fixtures, not measurements against
         # public websites or a configured Windows DNS adapter.

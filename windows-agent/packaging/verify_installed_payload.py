@@ -32,6 +32,10 @@ def inspect(installation, release_directory):
     results.append({"name": "All installed frontend files match exact latest build hashes, with no stale extra assets", "passed": builder.verify_frontend(installation / "frontend", expected)})
     config = json.loads((installation / "public-config.json").read_text(encoding="utf-8"))
     results.append({"name": "Installed public config bytes and asset manifest match the reviewed release/version", "passed": config.get("version") == expected.get("version") == release.get("version") and builder.digest(installation / "public-config.json") == release.get("public_config_sha256")})
+    if "public_ca_sha256" in release:
+        from ogk_agent.config import public_release
+        ca = Path(public_release(installation / "public-config.json")["ca_file"])
+        results.append({"name": "Packaged public CA matches the reviewed release", "passed": builder.digest(ca) == release["public_ca_sha256"]})
     binaries = release.get("frozen_executables", [])
     expected_names = set(builder.AGENT_EXECUTABLES)
     if release.get("extension_id"):

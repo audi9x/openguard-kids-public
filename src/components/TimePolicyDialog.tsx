@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { LiquidDialog, LiquidTextField } from '@liquefy-ui/react';
 import { Button, useFeedback } from './ui';
 import { useFamily as useDemo } from '../live/FamilyProvider';
-import type { TimePolicy } from '../state/types';
 import './time-policy.css';
 
 const days = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
@@ -12,16 +11,24 @@ function slotTime(slot: number) {
 }
 
 export function TimePolicyDialog({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
-  const { state, actions, mode, busy } = useDemo();
+  const { state, actions, mode, busy, connection } = useDemo();
   const feedback = useFeedback();
-  const [draft, setDraft] = useState<TimePolicy>(() => ({
-    ...state.policy.time,
+  const childId = connection?.loaded?.child?.id;
+  const [initial] = useState(() => ({ childId, time: state.policy.time }));
+  const [draft, setDraft] = useState(() => ({
+    weekdayMinutes: String(state.policy.time.weekdayMinutes ?? ''),
+    weekendMinutes: String(state.policy.time.weekendMinutes ?? ''),
     weeklySlots: state.policy.time.weeklySlots.map(slots => [...slots]),
   }));
   const [day, setDay] = useState(0);
   const [error, setError] = useState('');
   const slots = draft.weeklySlots[day];
   const allowedMinutes = slots.filter(Boolean).length * 30;
+
+  function setQuota(field: 'weekdayMinutes' | 'weekendMinutes', value: string) {
+    setDraft(current => ({ ...current, [field]: value }));
+    setError('');
+  }
 
   function setDaySlots(allowed: boolean) {
     setDraft(current => ({
@@ -39,12 +46,18 @@ export function TimePolicyDialog({ onOpenChange }: { onOpenChange: (open: boolea
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if ([draft.weekdayMinutes, draft.weekendMinutes].some(value => !Number.isInteger(value) || value < 1 || value > 480)) {
+    if (childId !== initial.childId || JSON.stringify(state.policy.time) !== JSON.stringify(initial.time)) {
+      setError('Hồ sơ hoặc lịch tuần đã thay đổi. Hãy đóng và mở lại lịch để xem bản mới nhất.');
+      return;
+    }
+    const weekdayMinutes = Number(draft.weekdayMinutes);
+    const weekendMinutes = Number(draft.weekendMinutes);
+    if ([weekdayMinutes, weekendMinutes].some(value => !Number.isInteger(value) || value < 1 || value > 480)) {
       setError('Hạn mức ngày thường và cuối tuần cần từ 1 đến 480 phút.');
       return;
     }
     try {
-      await actions.setTimePolicy(draft);
+      await actions.setTimePolicy({ weekdayMinutes, weekendMinutes, weeklySlots: draft.weeklySlots });
       feedback('Đã lưu lịch tuần', mode === 'live' ? 'Đang chờ Agent đồng bộ chính sách.' : 'Cấu hình được lưu trong dữ liệu demo.');
       onOpenChange(false);
     } catch (cause) {
@@ -55,8 +68,8 @@ export function TimePolicyDialog({ onOpenChange }: { onOpenChange: (open: boolea
   return <LiquidDialog className="og-dialog time-policy-dialog" open onOpenChange={onOpenChange} title="Lịch sử dụng trong tuần" description="Mỗi ô là 30 phút. Hạn mức ngày và khung giờ được áp dụng cùng nhau." closeLabel="Đóng lịch tuần">
     <form className="time-policy-form" onSubmit={save} noValidate>
       <div className="time-policy-quotas">
-        <LiquidTextField label="Ngày thường (phút)" type="number" min={1} max={480} step={1} required value={draft.weekdayMinutes} onChange={event => setDraft(current => ({ ...current, weekdayMinutes: Number(event.currentTarget.value) }))} />
-        <LiquidTextField label="Cuối tuần (phút)" type="number" min={1} max={480} step={1} required value={draft.weekendMinutes} onChange={event => setDraft(current => ({ ...current, weekendMinutes: Number(event.currentTarget.value) }))} />
+        <LiquidTextField label="Ngày thường (phút)" type="number" min={1} max={480} step={1} required value={draft.weekdayMinutes} onChange={event => setQuota('weekdayMinutes', event.currentTarget.value)} />
+        <LiquidTextField label="Cuối tuần (phút)" type="number" min={1} max={480} step={1} required value={draft.weekendMinutes} onChange={event => setQuota('weekendMinutes', event.currentTarget.value)} />
       </div>
       <div className="time-policy-day-tools">
         <label className="time-policy-day"><span>Ngày trong tuần</span><select aria-label="Ngày trong tuần" value={day} onChange={event => setDay(Number(event.currentTarget.value))}>{days.map((name, index) => <option key={name} value={index}>{name}</option>)}</select></label>

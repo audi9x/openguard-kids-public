@@ -1,4 +1,7 @@
 #define AppVersion "0.1.8"
+#ifndef PayloadDirectory
+#define PayloadDirectory "..\.build\frozen\OpenGuardKids"
+#endif
 
 [Setup]
 AppId={{6B70D1A5-BDA1-4CC7-972D-DC584CDB3B5F}
@@ -43,7 +46,7 @@ Name: "vietnamese"; MessagesFile: "compiler:Default.isl,Vietnamese.isl"
 Name: "{app}"; Permissions: users-readexec
 
 [Files]
-Source: "..\.build\frozen\OpenGuardKids\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#PayloadDirectory}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Registry]
 Root: HKLM; Subkey: "SOFTWARE\OpenGuardKids"; ValueType: string; ValueName: "InstallPath"; ValueData: "{app}"; Flags: uninsdeletevalue uninsdeletekeyifempty
@@ -55,7 +58,7 @@ Name: "{group}\OpenGuard Kids"; Filename: "{app}\OpenGuardKids.exe"; Parameters:
 Name: "{group}\Gỡ OpenGuard Kids"; Filename: "{uninstallexe}"
 
 [Run]
-Filename: "{app}\OpenGuardKids.exe"; Parameters: "--open-ui"; Description: "Mở giao diện OpenGuard Kids"; Flags: postinstall nowait skipifsilent runasoriginaluser; Check: ShouldLaunch
+Filename: "{app}\OpenGuardKids.exe"; Parameters: "--setup-open-ui"; Description: "Mở giao diện OpenGuard Kids"; Flags: postinstall nowait skipifsilent runasoriginaluser; Check: ShouldLaunch
 
 [Code]
 var

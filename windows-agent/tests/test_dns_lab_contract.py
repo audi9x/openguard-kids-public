@@ -17,7 +17,27 @@ from test_core import NOW, policy
 
 
 class DnsLabPolicyTests(TestCase):
-    def test_default_allow_and_precedence_for_existing_signed_policies(self):
+    def test_unavailable_catalog_and_upstream_failure_do_not_become_a_category_denial(self):
+        document = copy.deepcopy(policy().document)
+        web = document["web"]
+        web["blockedCategories"] = ["unclassified"]
+        for legacy_catalog in ({}, {"classification": []}):
+            web.pop("classification", None)
+            web.update(legacy_catalog)
+            signed = policy(document)
+            result = domain_decision(signed, "lesson.example.org", NOW)
+            self.assertTrue(result.allowed)
+            self.assertIn("Chưa có danh mục", result.reason)
+            resolver = Resolver(lambda: signed, ("127.0.0.1", 1), now=lambda: NOW)
+            with patch.object(resolver, "forward", side_effect=OSError("controlled upstream outage")):
+                reply = DNSRecord.parse(resolver.resolve(DNSRecord.question("lesson.example.org").pack()))
+                self.assertEqual(reply.header.rcode, RCODE.SERVFAIL)
+            self.assertFalse(domain_decision(signed, "example.com", NOW).allowed)
+        web["classification"] = None
+        with self.assertRaisesRegex(ValueError, "classification"):
+            policy(document)
+
+    def test_signed_categories_and_parent_exceptions_take_precedence(self):
         document = copy.deepcopy(policy().document)
         document["web"].update(
             blockedCategories=["unclassified", "social"],
@@ -30,11 +50,11 @@ class DnsLabPolicyTests(TestCase):
             rules=[{"hostname": "Example.COM.", "enabled": True}],
         )
         signed = policy(document)
-        for name in ("login.example.org", "unknown.example.org", "www.unknown.example.org",
-                     "allowed.social.example.net", "help.social.example.net", "school.example.edu"):
+        for name in ("allowed.social.example.net", "help.social.example.net", "school.example.edu"):
             with self.subTest(allowed=name):
                 self.assertTrue(domain_decision(signed, name, NOW).allowed)
-        for name in ("example.com", "www.example.com", "social.example.net", "chat.social.example.net"):
+        for name in ("example.com", "www.example.com", "social.example.net", "chat.social.example.net",
+                     "login.example.org", "unknown.example.org", "www.unknown.example.org"):
             with self.subTest(blocked=name):
                 self.assertFalse(domain_decision(signed, name, NOW).allowed)
 
@@ -43,7 +63,7 @@ class DnsLabPolicyTests(TestCase):
         document["web"].update(
             enabled=True, includeSubdomains=True,
             rules=[{"hostname": "example.com", "enabled": False}],
-            blockedCategories=["games", "unclassified"],
+            blockedCategories=["games"],
             classification=[{"hostname": "games.example.net", "category": "games"}],
         )
         signed = policy(document)

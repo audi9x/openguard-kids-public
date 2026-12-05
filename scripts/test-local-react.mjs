@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 
 const baseURL = process.env.UI_BASE_URL || 'http://127.0.0.1:5180';
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(baseURL).hostname), 'Use a loopback frontend');
-const status = JSON.parse(await readFile('.tmp/supabase-status.json', 'utf8'));
+const status = JSON.parse(await readFile(process.env.OGK_TEST_STATUS_FILE || '.tmp/supabase-status.json', 'utf8'));
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(status.API_URL).hostname), 'Use a local Supabase stack');
 const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -174,18 +174,26 @@ try {
   });
 
   await check('Live family dialog creates a second child, switches scope and issues a real enrollment code', async () => {
-    const dialog = await openFamily();
+    let dialog = await openFamily();
     await dialogGeometry(dialog, { width: 1440, height: 900 });
     await dialog.getByLabel('Tên của trẻ', { exact: true }).fill(secondChildName);
+    const creating = page.waitForResponse(response => new URL(response.url()).pathname === '/api/children'
+      && response.request().method() === 'POST');
     await dialog.getByRole('button', { name: 'Tạo hồ sơ', exact: true }).click();
-    await page.waitForFunction(name => document.querySelector('select[aria-label="Hồ sơ đang xem"] option:checked')?.textContent === name, secondChildName);
+    const created = await creating;
+    assert.equal(created.status(), 201);
+    const childId = (await created.json()).id;
+    const selected = id => page.waitForFunction(value => JSON.parse(localStorage.getItem('openguard-kids-live-context') || 'null')?.childId === value, id);
+    await selected(childId);
+    if (!(await dialog.isVisible())) dialog = await openFamily();
     const family = await liveFamily();
     assert.equal(family.children.length, 2);
     const first = family.children.find(value => value.name === childName);
     const second = family.children.find(value => value.name === secondChildName);
     assert.ok(first && second);
     await dialog.getByLabel('Hồ sơ đang xem', { exact: true }).selectOption(first.id);
-    await page.waitForFunction(id => JSON.parse(localStorage.getItem('openguard-kids-live-context') || 'null')?.childId === id, first.id);
+    await selected(first.id);
+    if (!(await dialog.isVisible())) dialog = await openFamily();
     assert.equal((await liveFamily()).policies.find(value => value.child_id === first.id).version, 3);
     await dialog.getByLabel('Tên thiết bị mới', { exact: true }).fill('Máy tính lab');
     const enrollmentResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/enrollment' && response.request().method() === 'POST');

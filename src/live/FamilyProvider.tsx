@@ -4,8 +4,9 @@ import { validateWebsiteImportBatch } from '../state/websiteImport';
 import { matchesAppSubject } from '../lib/activity';
 import type { DemoActions, DemoState, ReportPeriod } from '../state/types';
 import { ApiError, FamilyApi } from './api';
-import type { Account, AuditRecord, ChildRecord, CommandRecord, DeviceRecord, Family, PolicyDocument, PolicyRecord, Report, Session } from './types';
+import type { Account, AuditRecord, ChildRecord, CommandRecord, DeviceRecord, DisplayNames, Family, PolicyDocument, PolicyRecord, Report, Session } from './types';
 import { eventLabels } from './eventLabels';
+import { checkPolicy, checkReport, checkRequests } from './viewData';
 
 type Mode = 'demo' | 'live';
 type FamilyActions = { [Key in keyof DemoActions]: (...args: Parameters<DemoActions[Key]>) => ReturnType<DemoActions[Key]> | Promise<ReturnType<DemoActions[Key]>> };
@@ -21,6 +22,7 @@ interface FamilyConnection {
   enterDemo(): Promise<void>; leaveDemo(): void; logout(): Promise<void>; refresh(): Promise<void>;
   select(childId: string, deviceId?: string): Promise<void>;
   createChild(name: string, age: number, id: string): Promise<void>;
+  renameDisplayNames(names: DisplayNames, childId: string, deviceId: string): Promise<void>;
   enroll(childId: string, deviceName: string): Promise<{ code: string; expires_at: string }>;
   saveApplication(app: PolicyDocument['apps'][number]): Promise<void>;
   revokeDevice(deviceId: string): Promise<void>;
@@ -132,9 +134,10 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     const requestId = ++generation.current;
     const family = await api.request<Family>('/family');
-    if (!family.parent || !Array.isArray(family.children) || !Array.isArray(family.devices) || !Array.isArray(family.policies)) {
+    if (!family?.parent || !Array.isArray(family.children) || !Array.isArray(family.devices) || !Array.isArray(family.policies)) {
       throw new ApiError(502, 'invalid_family', 'Dữ liệu gia đình từ máy chủ chưa hợp lệ.');
     }
+    checkRequests(family.requests);
     const preference = choice ?? (current.current ? { childId: current.current.child?.id, deviceId: current.current.device?.id } : storedChoice(user.id));
     const activeChildren = family.children.filter(child => !child.deleted_at);
     const child = activeChildren.find(item => item.id === preference.childId) ?? activeChildren[0] ?? null;
@@ -144,12 +147,15 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
     let reports: Reports | null = null;
     let audit: AuditRecord[] = [];
     if (child && policy) {
+      checkPolicy(policy.document);
       const [today, week, month, history] = await Promise.all([
         api.request<Report>(`/reports?child_id=${encodeURIComponent(child.id)}&period=today`),
         api.request<Report>(`/reports?child_id=${encodeURIComponent(child.id)}&period=week`),
         api.request<Report>(`/reports?child_id=${encodeURIComponent(child.id)}&period=month`),
         api.request<{ entries: AuditRecord[] }>(`/audit?child_id=${encodeURIComponent(child.id)}`),
       ]);
+      [today, week, month].forEach(checkReport);
+      if (!Array.isArray(history?.entries)) throw new Error('Nhật ký chưa hợp lệ. Vui lòng tải lại.');
       reports = { today, week, month };
       audit = history.entries;
     }
@@ -399,6 +405,14 @@ export function FamilyProvider({ children }: { children: ReactNode }) {
         await refreshAfterMutation({ childId: child.id });
       });
     },
+    renameDisplayNames: (names, childId, deviceId) => mutate(async () => {
+      const loaded = current.current;
+      if (!loaded?.family.display_names_editable || loaded.child?.id !== childId || loaded.device?.id !== deviceId) {
+        throw new Error('Hồ sơ đang xem đã thay đổi. Hãy mở lại để sửa tên.');
+      }
+      await api.request('/family', 'PATCH', { ...names, child_id: childId, device_id: deviceId });
+      await refreshAfterMutation();
+    }),
     enroll: (childId, deviceName) => mutate(() => api.request('/enrollment', 'POST', { child_id: childId, device_name: deviceName })),
     saveApplication: app => savePolicy(document => ({
       ...document,

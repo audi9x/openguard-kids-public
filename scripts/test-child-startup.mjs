@@ -30,6 +30,7 @@ async function setup(options = {}) {
     }
     if (op === 'requests' && route.request().method() === 'POST') return route.fulfill({ json: { id: 'fixture-new-request', child_id: status.child_id, device_id: status.device_id, kind: 'time', minutes: 15, status: 'pending', created_at: new Date().toISOString() } });
     if (options.historyGate) await options.historyGate.promise;
+    if (op === 'reports' && options.invalidReport) return route.fulfill({ json: { data: { apps: null } } });
     return route.fulfill({ json: { data: op === 'requests' ? { requests: [] } : op === 'audit' ? { entries: [] } : null, last_sync: null, online: false } }).catch(() => {});
   });
   const page = await context.newPage();
@@ -152,6 +153,33 @@ try {
     assert.ok(await mutation.page.getByRole('heading', { name: 'Đã gửi đến bố mẹ', exact: true }).isVisible());
   });
   await mutation.context.close();
+  await check('The child can read an unclassified refusal and report the website for review', async () => {
+    const reason = 'Website chưa được phân loại và bố mẹ đã bật chặn các website này.';
+    const { context, page } = await setup({ status: { notice_history: [{
+      id: 'notice-test', title: 'Website bị chặn', message: 'example.net · ' + reason + ' Người đặt quy tắc: Bố mẹ.',
+      blocked_domain: 'example.net', created_at: new Date().toISOString(),
+    }] } });
+    await page.getByRole('link', { name: /Thông báo gần nhất.*Website bị chặn/ }).click();
+    await page.getByRole('button', { name: 'Đọc thông báo: Website bị chặn' }).click();
+    await page.getByRole('dialog').getByText(reason, { exact: false }).waitFor();
+    await page.goto(base + '/child/requests?agent=1');
+    await page.getByText('Website', { exact: true }).click();
+    await page.getByRole('combobox').fill('example.net');
+    await page.getByRole('button', { name: 'Báo chặn nhầm' }).click();
+    const sent = page.waitForRequest(request => request.url().endsWith('/bridge/requests') && request.method() === 'POST');
+    await page.getByRole('button', { name: 'Gửi yêu cầu', exact: true }).click();
+    const body = (await sent).postDataJSON();
+    assert.equal(body.kind, 'website');
+    assert.equal(body.website, 'example.net');
+    assert.match(body.note, /Báo chặn nhầm/);
+    await context.close();
+  });
+  await check('Malformed cached report leaves the clock usable and explains why activity is unavailable', async () => {
+    const { context, page } = await setup({ invalidReport: true });
+    await page.getByRole('button', { name: 'Hôm nay em đã dùng gì và quy tắc' }).click();
+    await page.getByRole('alert').filter({ hasText: 'Chưa cập nhật được báo cáo.' }).waitFor();
+    await context.close();
+  });
   assert.deepEqual(receipt.runtime_errors, []);
 } catch (error) {
   receipt.checks.push({ name: 'Browser verification', passed: false, error: error.message });

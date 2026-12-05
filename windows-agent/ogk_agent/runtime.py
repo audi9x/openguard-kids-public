@@ -58,6 +58,7 @@ class AgentRuntime:
         self.tray_recovery = TrayRecovery(config.child_sid, config.ipc_name, cache)
         self._tray_stop_after = time.monotonic() + TRAY_STARTUP_GRACE_SECONDS
         self.admin_protection = cache.get("admin_protection", {"paused": False})
+        self.display_names = cache.get("display_names", {})
         self.online = False
         self.last_sync = cache.get("last_sync")
         self.cloud_policy_version = None
@@ -108,8 +109,24 @@ class AgentRuntime:
         self._last_retention = 0.0
         self._clock_rollback_announced = False
 
-    def actor(self):
-        return (self.policy.payload.get("actor_name") if self.policy else None) or "Phụ huynh của con"
+    def actor(self, policy=None):
+        policy = policy or self.policy
+        return self.display_names.get("parent_name") or (
+            policy.payload.get("actor_name") if policy else None
+        ) or "Phụ huynh của con"
+
+    def _update_display_names(self, value):
+        limits = {"parent_name": 60, "child_name": 30, "device_name": 60}
+        if not isinstance(value, dict) or any(
+            not isinstance(value.get(key), str) or not 2 <= len(value[key].strip()) <= size
+            for key, size in limits.items()
+        ):
+            return
+        names = {key: value[key].strip() for key in limits}
+        with self.state_lock:
+            if names != self.display_names:
+                self.cache.set("display_names", names)
+                self.display_names = names
 
     def notice(self, title, message, key=None, *, blocked_domain=None):
         with self.state_lock:
@@ -161,7 +178,7 @@ class AgentRuntime:
                 if self.management_allowed():
                     self.event("domain_query" if allowed else "blocked_domain", subject, policy=policy)
                     if explain:
-                        actor = policy.payload.get("actor_name") or "Phụ huynh của con"
+                        actor = self.actor(policy)
                         self.notice("Website bị chặn", f"{subject} · {reason} Người đặt quy tắc: {actor}.",
                                     key="website:" + subject, blocked_domain=subject)
 
@@ -263,7 +280,8 @@ class AgentRuntime:
             return {
                 "device_id": self.credentials.get("device_id"), "child_id": self.credentials.get("child_id"),
                 "service_state": "running",
-                "device_name": self.cache.get("device_name", "Thiết bị này"),
+                "device_name": self.display_names.get("device_name") or self.cache.get("device_name", "Thiết bị này"),
+                "child_name": self.display_names.get("child_name"),
                 "used_seconds": int(self.counter.used_seconds) if self.counter else 0,
                 "remaining_seconds": max(0, quota - int(self.counter.used_seconds)) if self.counter else 0,
                 "effective_limit_seconds": quota, "policy_version": self.policy.version if self.policy else 0,
@@ -522,6 +540,7 @@ class AgentRuntime:
             self.cache.begin_purge(generation)
             self.credentials = self.cache.get("credentials")
             self.policy = self.counter = self.monitor = None
+            self.display_names = {}
             self.policy_applied_at = self.cloud_policy_version = None
             self.app_seconds.clear()
             self.unreported_app_seconds.clear()
@@ -577,6 +596,7 @@ class AgentRuntime:
                     continue
                 if int(response["generation"]) != self.generation:
                     raise ValueError("Server data generation differs from the enrolled cache.")
+                self._update_display_names(response.get("display_names"))
                 stage = "signed_policy"
                 advertised_version = int(response["policy_version"])
                 self.cloud_policy_version = advertised_version
@@ -767,6 +787,9 @@ class AgentRuntime:
             selected = active_child_session(self.config.child_sid)
             if selected != self.session_id:
                 self._close_tray_visibility()
+                if selected is not None:
+                    # Explorer and the logon task start afresh in each WTS session.
+                    self._tray_stop_after = time.monotonic() + TRAY_STARTUP_GRACE_SECONDS
                 self.session_locked_by_windows = None
                 self.session = {"idle_seconds": 301.0, "locked": True, "foreground_pid": 0}
                 log.warning("Enrolled interactive session %s.", "active" if selected is not None else "inactive")
@@ -810,8 +833,6 @@ class AgentRuntime:
         if (state == "visible") != (before == "visible"):
             self._dns_cache_refresh.set()
             self._dns_wake.set()
-            if state == "visible":
-                self._tray_stop_after = now
         if state != before and state in ("recovering", "unavailable"):
             log.error("Tray visibility %s; child session management suspended, policy/counters retained. Attempts: %s. Pulse age: %s seconds. IPC error: %s.",
                       state, self.tray_recovery.attempts, round(pulse_age, 2) if pulse_age is not None else "none",
@@ -823,6 +844,14 @@ class AgentRuntime:
         self.session_changes.put((session_id, locked))
         self.session_wake.set()
 
+    def _tray_failure_current(self, session_id):
+        # DNS restoration can take long enough for a new Tray pulse or logoff.
+        if (session_id != self.session_id or self.admin_protection.get("paused", False)
+                or active_child_session(self.config.child_sid) != session_id):
+            return False
+        self._refresh_tray()
+        return self.tray_recovery.state == "unavailable" and self.tray_recovery.exhausted
+
     def _stop_for_invisible_tray(self):
         # Only a failed recovery in a currently enrolled interactive session
         # is terminal. Boot before sign-in and an Admin desktop are not failures.
@@ -831,14 +860,23 @@ class AgentRuntime:
                 or time.monotonic() < self._tray_stop_after):
             return
         self._tray_stop_after = time.monotonic() + 15
+        session_id = self.session_id
         with self._dns_lock:
+            with self.state_lock:
+                if not self._tray_failure_current(session_id):
+                    return
             if not self._restore_dns(preserve_ownership=True, verify_unmanaged_loopback=True):
                 # The runtime already suspended enforcement. Keep forwarding
                 # existing local DNS clients until their route can be restored.
                 return
-            self.dns_shutdown_restored = True
-            log.error("Stopping OpenGuard Kids: the enrolled Tray could not be restored; original DNS is verified.")
-            self.stop()
+            with self.state_lock:
+                if not self._tray_failure_current(session_id):
+                    self._dns_verified_at = None
+                    self._dns_wake.set()
+                    return
+                self.dns_shutdown_restored = True
+                log.error("Stopping OpenGuard Kids: the enrolled Tray could not be restored; original DNS is verified.")
+                self.stop()
 
     def _observe_session_changes(self):
         with self.state_lock:

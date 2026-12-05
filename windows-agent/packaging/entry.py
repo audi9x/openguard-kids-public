@@ -62,7 +62,17 @@ def main():
     else:
         from ogk_agent.launcher import LauncherError, launch_gui
         try:
-            launch_gui()
+            if sys.argv[1:] == ["--pair-device"]:
+                from ogk_agent.enrollment import interactive_pairing_window
+                interactive_pairing_window()
+            elif sys.argv[1:] == ["--setup-open-ui"]:
+                if ctypes.windll.shell32.IsUserAnAdmin():
+                    from ogk_agent.launcher import open_interactive_ui
+                    open_interactive_ui()
+                else:
+                    launch_gui(["--open-ui"])
+            else:
+                launch_gui()
         except Exception as error:
             try:
                 log_path = safe_companion_error()

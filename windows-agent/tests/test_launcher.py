@@ -10,6 +10,43 @@ from ogk_agent.enrollment import request_pairing
 
 
 class LauncherTests(TestCase):
+    def test_pairing_uses_windowed_executable_and_requests_uac(self):
+        root = Path("C:/Program Files/OpenGuardKids")
+        with ExitStack() as stack:
+            stack.enter_context(patch("ogk_agent.enrollment.current_sid", return_value="child"))
+            stack.enter_context(patch("ogk_agent.enrollment.standard_account"))
+            stack.enter_context(patch("ogk_agent.windows.interactive_session_matches", return_value=True))
+            stack.enter_context(patch("ogk_agent.enrollment.installed_child_sid", return_value=None))
+            stack.enter_context(patch("ogk_agent.launcher.service_start_configuration", return_value=2))
+            stack.enter_context(patch("ogk_agent.enrollment.installation_dir", return_value=root))
+            uac = stack.enter_context(patch("ctypes.windll.shell32.ShellExecuteW", return_value=33))
+            self.assertTrue(request_pairing()["pairing_window_requested"])
+            uac.assert_called_once_with(None, "runas", str(root / "OpenGuardKids.exe"), "--pair-device", str(root), 1)
+
+    def test_postinstall_targets_desktop_owner_with_limited_token(self):
+        root = Path("C:/Program Files/OpenGuardKids")
+        with ExitStack() as stack:
+            stack.enter_context(patch("ogk_agent.installation.require_admin"))
+            stack.enter_context(patch("ogk_agent.installation.protected_installation", return_value=root))
+            stack.enter_context(patch("ogk_agent.launcher.process_session_id", return_value=2))
+            owner = stack.enter_context(patch("ogk_agent.windows.primary_session_sid", return_value="child"))
+            scheduler = stack.enter_context(patch("win32com.client.Dispatch")).return_value
+            with self.assertRaises(launcher.LauncherError):
+                launcher.open_interactive_ui("another-user")
+            scheduler.Connect.assert_not_called()
+            launcher.open_interactive_ui("child")
+            folder = scheduler.GetFolder.return_value
+            task = scheduler.NewTask.return_value
+            self.assertEqual((task.Principal.UserId, task.Principal.LogonType, task.Principal.RunLevel), ("child", 3, 0))
+            action = task.Actions.Create.return_value
+            self.assertEqual((action.Path, action.Arguments), (str(root / "OpenGuardKids.exe"), "--open-ui"))
+            folder.RegisterTaskDefinition.return_value.RunEx.assert_called_once_with(None, 12, 2, "child")
+            folder.DeleteTask.assert_called_once()
+            owner.side_effect = ["child", "different-session-owner"]
+            with self.assertRaises(launcher.LauncherError):
+                launcher.open_interactive_ui("child")
+            self.assertEqual(folder.RegisterTaskDefinition.return_value.RunEx.call_count, 1)
+
     def viewer_launch(self, stack):
         stack.enter_context(patch("ctypes.windll.shell32.IsUserAnAdmin", return_value=False))
         stack.enter_context(patch("ogk_agent.windows.current_sid", return_value="S-1-5-21-1-2-3-1000"))

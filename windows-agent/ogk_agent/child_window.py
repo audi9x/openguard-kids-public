@@ -93,7 +93,7 @@ def profile_argument(arguments):
 
 
 class ChildWindowLauncher:
-    def __init__(self, url, on_ready, on_error, *, startup_timeout=12):
+    def __init__(self, url, on_ready, on_error, *, startup_timeout=12, viewer=False):
         parsed = urlsplit(url)
         if (parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or parsed.username or parsed.password
                 or parsed.path != "/child" or parsed.query not in ("", "agent=1") or parsed.fragment):
@@ -101,6 +101,7 @@ class ChildWindowLauncher:
         self.url, self.on_ready, self.on_error = url, on_ready, on_error
         self.window_tag = "OpenGuardKids.ChildWindow." + hashlib.sha256(url.encode()).hexdigest()[:24]
         self.startup_timeout = startup_timeout
+        self.profile_name = "ChromeProfileViewer" if viewer else "ChromeProfile"
         self.closed = threading.Event()
         self.guard = threading.Lock()
         self.opening = False
@@ -137,7 +138,7 @@ class ChildWindowLauncher:
                 raise OSError("Redirected Child browser storage was refused.")
             directory.mkdir(exist_ok=True)
         self.browser = browser_executable()
-        self.profile = self.directory / "ChromeProfile"
+        self.profile = self.directory / self.profile_name
         if self.profile.is_symlink() or self.profile.is_junction():
             raise OSError("Redirected Child browser storage was refused.")
         self.profile.mkdir(exist_ok=True)

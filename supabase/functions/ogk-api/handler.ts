@@ -357,6 +357,19 @@ async function userSession(db: SupabaseClient, user: User, auth: { access_token:
   return { value: { user: { id: user.id, email: user.email, name: await decrypt(profile.name_cipher), role: profile.role }, csrf_token: csrf }, cookie: cookie(secret) };
 }
 
+function localDisplayNamesEnabled() {
+  return Deno.env.get('SUPABASE_URL') === 'http://kong:8000'
+    && Deno.env.get('OGK_ALLOWED_ORIGIN') === 'https://127.0.0.1:8443';
+}
+
+async function deviceDisplayNames(db: SupabaseClient, device: Row, child: Row) {
+  const profile = dbRow(await db.from('profiles').select('name_cipher').eq('id', child.parent_id).single());
+  const [parent_name, child_name, device_name] = await Promise.all([
+    decrypt<string>(profile.name_cipher), decrypt<string>(child.name_cipher), decrypt<string>(device.name_cipher),
+  ]);
+  return { parent_name, child_name, device_name };
+}
+
 async function requestsWithNotes(rows: Row[]) {
   return Promise.all(rows.map(async ({ note_cipher, ...row }) => ({ ...row, note: note_cipher ? await decrypt(note_cipher) : '' })));
 }
@@ -475,7 +488,12 @@ async function handle(request: Request): Promise<{ value: unknown; status?: numb
     }
     if (path === '/device/heartbeat' && method === 'POST') {
       const input = await body(request);
-      return { value: dbResult(await db.rpc('ogk_heartbeat', { p_device: device.id, p_used: integer(input.used_seconds, 'Thời gian', 0, 86400), p_policy: integer(input.policy_version, 'Phiên bản', 0, 2147483647), p_locked: booleans(input.locked ?? false, 'Trạng thái khóa'), p_limit: input.effective_limit_seconds == null ? null : integer(input.effective_limit_seconds, 'Hạn mức', 0, 172800) })) };
+      const value = dbResult(await db.rpc('ogk_heartbeat', { p_device: device.id, p_used: integer(input.used_seconds, 'Thời gian', 0, 86400), p_policy: integer(input.policy_version, 'Phiên bản', 0, 2147483647), p_locked: booleans(input.locked ?? false, 'Trạng thái khóa'), p_limit: input.effective_limit_seconds == null ? null : integer(input.effective_limit_seconds, 'Hạn mức', 0, 172800) }));
+      if (localDisplayNamesEnabled() && !value.purge_required) {
+        try { value.display_names = await deviceDisplayNames(db, device, identity.child); }
+        catch { /* The next heartbeat can retry optional display metadata. */ }
+      }
+      return { value };
     }
     if (path === '/device/events' && method === 'POST') {
       const input = await body(request);
@@ -565,7 +583,24 @@ async function handle(request: Request): Promise<{ value: unknown; status?: numb
       devices: await Promise.all(devices.map(async ({ name_cipher, fingerprint_hash: _fingerprint, auth_user_id: _auth, purge_token_hash: _purgeHash, ...device }) => ({ ...device, name: name_cipher ? await decrypt(name_cipher) : '', online: !!device.last_seen && Date.parse(device.last_seen) > Date.now() - 130_000 && !device.revoked_at, purge_generation: children.find(child => child.id === device.child_id)?.purge_generation ?? 0 }))),
       policies: policies.filter((policy, index) => policies.findIndex(other => other.child_id === policy.child_id) === index),
       requests: await requestsWithNotes(requests), commands,
+      ...(localDisplayNamesEnabled() && { display_names_editable: true }),
     } };
+  }
+  if (path === '/family' && method === 'PATCH' && localDisplayNamesEnabled()) {
+    const input = await body(request);
+    const childId = uuid(input.child_id, 'ID trẻ');
+    const deviceId = uuid(input.device_id, 'ID thiết bị');
+    const parentName = string(input.parent_name, 'Tên phụ huynh', 2, 60);
+    const childName = string(input.child_name, 'Tên trẻ', 2, 30);
+    const deviceName = string(input.device_name, 'Tên thiết bị', 2, 60);
+    const [p_parent_name, p_child_name, p_device_name] = await Promise.all([
+      encrypt(parentName), encrypt(childName), encrypt(deviceName),
+    ]);
+    const updated = dbResult(await db.rpc('ogk_rename_family', {
+      p_parent: parent, p_child: childId, p_device: deviceId, p_parent_name, p_child_name, p_device_name,
+    }));
+    if (!updated) throw new ApiError(404, 'not_found', 'Không tìm thấy hồ sơ hoặc thiết bị đã ghép.');
+    return { value: { ok: true } };
   }
   if (path === '/children' && method === 'POST') {
     const input = await body(request);
@@ -652,7 +687,7 @@ export async function apiHandler(request: Request) {
     headers.set('vary', 'Origin');
   }
   if (request.method === 'OPTIONS') {
-    headers.set('access-control-allow-methods', 'GET, POST, DELETE, OPTIONS');
+    headers.set('access-control-allow-methods', localDisplayNamesEnabled() ? 'GET, POST, PATCH, DELETE, OPTIONS' : 'GET, POST, DELETE, OPTIONS');
     headers.set('access-control-allow-headers', 'Content-Type, X-CSRF-Token, Authorization, apikey');
     return new Response(null, { status: 204, headers });
   }

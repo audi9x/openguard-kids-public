@@ -21,6 +21,23 @@ from dnslib import A, DNSRecord, QTYPE, RR, RCODE
 
 
 class DNSControlPlaneTests(TestCase):
+    def test_literal_backend_probes_upstream_without_creating_a_dns_exception(self):
+        for host, expected in [("192.168.67.1", "example.com"), ("fd00::1", "example.com"),
+                               ("project.supabase.co", "project.supabase.co")]:
+            with self.subTest(host=host):
+                resolver = Resolver(lambda: None, ("192.0.2.1", 53), infrastructure_domains=(host,))
+                def answer(query):
+                    self.assertEqual(str(query.q.qname), expected + ".")
+                    reply = query.reply()
+                    reply.add_answer(RR(query.q.qname, QTYPE.A, rdata=A("192.0.2.10")))
+                    return reply
+                with patch.object(resolver, "forward", side_effect=answer) as forward:
+                    proxy = DNSProxy.__new__(DNSProxy)
+                    proxy.resolver = resolver
+                    proxy.probe_upstream(host)
+                    forward.assert_called_once()
+                self.assertEqual(resolver.infrastructure_domains, frozenset((host,)) if host == expected else frozenset())
+
     def test_only_exact_trusted_backend_hostname_bypasses_child_filter_without_event(self):
         snapshot = policy()
         document = copy.deepcopy(snapshot.document)

@@ -83,7 +83,7 @@ class ChildTray:
         icon_file = installation_dir() / "openguard.ico"
         self.icon = win32gui.LoadImage(0, str(icon_file), win32con.IMAGE_ICON, 32, 32, win32con.LR_LOADFROMFILE) if icon_file.is_file() else win32gui.LoadIcon(0, win32con.IDI_INFORMATION)
         self.worker = None
-        self.child_window = ChildWindowLauncher(self.bridge.url, self._child_ready, self._child_error)
+        self.child_window = ChildWindowLauncher(self.bridge.url, self._child_ready, self._child_error, viewer=mode == "view")
 
     def _activate_ui(self, *_):
         if not self.stopped.is_set():

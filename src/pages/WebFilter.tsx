@@ -17,7 +17,7 @@ const categories: { value: WebCategory; label: string; description: string }[] =
   { value: 'social', label: 'Mạng xã hội', description: 'Các nền tảng giao tiếp cộng đồng.' },
   { value: 'games', label: 'Trò chơi', description: 'Các website trò chơi trực tuyến.' },
   { value: 'age-restricted', label: 'Không phù hợp lứa tuổi', description: 'Nội dung được phân loại ngoài độ tuổi của con.' },
-  { value: 'unclassified', label: 'Chưa phân loại', description: 'Tên miền chưa có nhóm xác định.' },
+  { value: 'unclassified', label: 'Chặn website chưa phân loại', description: 'Khi bật, những website chưa được hệ thống phân loại sẽ bị hạn chế truy cập, trừ các website được phụ huynh cho phép hoặc thuộc danh sách miễn chặn.' },
 ];
 
 function normalizeHostname(value: string): string | null {
@@ -103,7 +103,7 @@ function WebPolicyDialog({ onClose }: { onClose: () => void }) {
                     <p>{category.description}</p>
                   </div>
                   <LiquidSwitch
-                    label={`Chặn nhóm ${category.label}`}
+                    label={category.value === 'unclassified' ? category.label : `Chặn nhóm ${category.label}`}
                     checked={draft.blockedCategories.includes(category.value)}
                     onCheckedChange={blocked => setDraft(current => ({
                       ...current,
@@ -250,12 +250,13 @@ export default function WebFilter() {
       <div className="settings-panel-heading website-list-heading"><div><h2>Danh sách website</h2><p>{state.webFilter.rules.length} website trong bộ lọc</p></div><div className="website-list-actions"><div className="website-import-toolbar"><Button tone="quiet" size="sm" icon={<Download size={14} />} onClick={downloadWebsiteTemplate}>Tải file mẫu</Button><Button tone="soft" size="sm" icon={<FileUp size={14} />} disabled={busy} onClick={() => setImportOpen(true)}>Import danh sách</Button></div><span className="settings-count"><Globe2 size={16} />{state.webFilter.rules.length}</span></div></div>
       {rules.length ? <div className="website-rules" style={{ '--website-page-size': pageSize } as CSSProperties}>{rules.map(rule => {
         const dnsActivity = state.domainUsage.find(item => item.hostname === rule.hostname);
+        const displayName = activityIdentity(rule.hostname).name;
         return <article className="website-rule" key={rule.id}>
           <span className="website-icon"><AppMark id={rule.hostname} /></span>
           <div className="website-rule-copy">
-            <h3 aria-label={rule.hostname}><button type="button" className="website-reason-trigger" aria-label={`Vì sao chặn ${rule.hostname}`} onClick={() => setReasonRuleId(rule.id)}>{activityIdentity(rule.hostname).name}</button></h3>
+            <h3 aria-label={rule.hostname}><button type="button" className="website-reason-trigger" aria-label={`Vì sao chặn ${rule.hostname}`} onClick={() => setReasonRuleId(rule.id)}>{displayName}</button></h3>
             <p>{!state.webFilter.enabled ? 'Bộ lọc đang tạm dừng' : rule.enabled ? 'Chính sách: chặn' : 'Quy tắc đã tắt'}</p>
-            <p>{rule.hostname}{dnsActivity && ` · ${dnsDomainCount(dnsActivity)}`}</p>
+            {(displayName !== rule.hostname || dnsActivity) && <p>{[displayName !== rule.hostname && rule.hostname, dnsActivity && dnsDomainCount(dnsActivity)].filter(Boolean).join(' · ')}</p>}
           </div>
           <LiquidSwitch label={`Chặn ${rule.hostname}`} checked={rule.enabled} disabled={busy} onCheckedChange={async enabled => { try { await actions.updateWebsite(rule.id, enabled); feedback(mode === 'live' ? 'Đã lưu quy tắc' : enabled ? 'Đã bật quy tắc chặn' : 'Đã tắt quy tắc chặn', rule.hostname); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Chưa lưu được quy tắc.'); } }} />
           <Button tone="quiet" size="sm" className="settings-remove-button" icon={<Trash2 size={16} />} aria-label={`Xóa ${rule.hostname}`} onClick={() => { setDeleting(rule); setDeleteOpen(true); }}><span>Xóa</span></Button>

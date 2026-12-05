@@ -87,6 +87,50 @@ def select_mode(sid, enrolled):
                         and service_start_configuration() != 4) else "view"
 
 
+def open_interactive_ui(expected_sid=None):
+    """Open the installed shortcut with the desktop owner's limited token after UAC."""
+    import pythoncom
+    import win32com.client
+    from uuid import uuid4
+    from .installation import protected_installation, require_admin
+    from .windows import primary_session_sid
+    require_admin()
+    root = protected_installation()
+    pid = os.getpid()
+    session = process_session_id(pid)
+    sid = primary_session_sid(pid)
+    if not sid or session <= 0 or (expected_sid is not None and sid != expected_sid):
+        raise LauncherError("Chưa xác định được phiên Windows đang mở. Hãy mở OpenGuard Kids từ desktop của con.")
+    # Setup can itself have been started with an administrator's credentials.
+    # The WTS desktop owner, not Setup's original token, owns the visible UI.
+    pythoncom.CoInitialize()
+    try:
+        scheduler = win32com.client.Dispatch("Schedule.Service")
+        scheduler.Connect()
+        folder = scheduler.GetFolder("\\")
+        task = scheduler.NewTask(0)
+        task.Principal.UserId = sid
+        task.Principal.LogonType = 3  # Interactive token, no stored password
+        task.Principal.RunLevel = 0  # Least privilege
+        task.Settings.DisallowStartIfOnBatteries = False
+        task.Settings.StopIfGoingOnBatteries = False
+        task.Settings.ExecutionTimeLimit = "PT0S"
+        action = task.Actions.Create(0)
+        action.Path = str(root / "OpenGuardKids.exe")
+        action.Arguments = "--open-ui"
+        action.WorkingDirectory = str(root)
+        name = "OpenGuardKids-Open-" + uuid4().hex
+        registered = folder.RegisterTaskDefinition(name, task, 2, sid, None, 3)
+        try:
+            if primary_session_sid(pid) != sid:
+                raise LauncherError("Phiên Windows đã thay đổi. Hãy mở OpenGuard Kids từ desktop của con.")
+            registered.RunEx(None, 0x4 | 0x8, session, sid)
+        finally:
+            folder.DeleteTask(name, 0)
+    finally:
+        pythoncom.CoUninitialize()
+
+
 def request_child_relaunch(host):
     """Only an explicit activation may leave a newly paired viewer for child mode."""
     if host.mode != "view" or host.stopped.is_set():

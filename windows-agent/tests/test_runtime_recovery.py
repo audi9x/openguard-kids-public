@@ -30,7 +30,7 @@ DEVICE, CHILD = str(uuid.uuid4()), str(uuid.uuid4())
 SID = "S-1-5-21-123"
 
 
-def signed_policy(version=1, *, web=None):
+def signed_policy(version=1, *, web=None, time_policy=None):
     now = datetime.now(timezone.utc)
     document = {
         "timezone": "Asia/Bangkok", "warningsMinutes": [10, 5, 1], "graceSeconds": 60,
@@ -42,6 +42,8 @@ def signed_policy(version=1, *, web=None):
     }
     if web:
         document["web"].update(web)
+    if time_policy:
+        document["time"].update(time_policy)
     payload = json.dumps({"child_id": CHILD, "policy_id": str(uuid.uuid4()), "version": version,
                           "issued_at": now.isoformat(), "expires_at": (now + timedelta(days=7)).isoformat(),
                           "document": document, "actor_name": "Phụ huynh kiểm thử"})
@@ -93,6 +95,20 @@ class RuntimeRecoveryTests(TestCase):
         self.cache.close()
         self.cache = Cache(self.path, self.key)
         self.runtime = AgentRuntime(self.config, self.cache, self.transport, self.directory)
+
+    def test_display_names_persist_without_changing_signed_policy_or_enrollment(self):
+        policy = self.cache.get("policy_envelope")
+        credentials = self.cache.get("credentials")
+        names = {"parent_name": "Phụ huynh An", "child_name": "An", "device_name": "Máy tính của An"}
+        self.runtime._update_display_names(names)
+        self.runtime._update_display_names({"device_name": "Thiếu tên"})
+        self.reopen()
+        self.assertEqual(self.runtime.actor(), names["parent_name"])
+        self.assertEqual(self.runtime.ipc({"op": "status"})["device_name"], names["device_name"])
+        self.assertEqual(self.runtime.ipc({"op": "status"})["child_name"], names["child_name"])
+        self.assertEqual(self.cache.get("policy_envelope"), policy)
+        self.assertEqual(self.cache.get("policy_version"), 1)
+        self.assertEqual(self.cache.get("credentials"), credentials)
 
     def test_offline_child_request_is_encrypted_durable_and_explicitly_queued(self):
         note = "Private fixture request that must remain encrypted"
@@ -168,6 +184,21 @@ class RuntimeRecoveryTests(TestCase):
         self.runtime._command(command)
         self.runtime._command(command)
         self.assertEqual(self.runtime.counter.extra_seconds, 900)
+
+    def test_signed_weekly_quota_update_keeps_consumption_bonus_and_all_slots(self):
+        runtime = self.runtime
+        runtime._install_policy(signed_policy(2, time_policy={"weekdayMinutes": 180, "weekendMinutes": 210}))
+        slots = copy.deepcopy(runtime.policy.document["time"]["weeklySlots"])
+        runtime.counter.used_seconds = 735
+        runtime.counter.grant(15)
+        previous = runtime.counter.snapshot()
+        runtime._install_policy(signed_policy(3, time_policy={"weekdayMinutes": 120, "weekendMinutes": 240}))
+        self.assertEqual(self.cache.get("policy_version"), 3)
+        self.assertEqual(runtime.counter.snapshot(), previous)
+        self.assertEqual(runtime.counter.policy.document["time"]["weeklySlots"], slots)
+        monday = datetime(2026, 11, 16, 5, tzinfo=timezone.utc)
+        self.assertEqual(runtime.counter.effective_quota(monday), (120 + 15) * 60)
+        self.assertEqual(runtime.counter.effective_quota(monday + timedelta(days=5)), (240 + 15) * 60)
 
     def test_policy_pair_update_is_atomic_when_encoding_fails(self):
         before = self.cache.get("policy_envelope")
@@ -511,10 +542,12 @@ class RuntimeRecoveryTests(TestCase):
     def test_exhausted_tray_stops_service_only_after_original_dns_is_verified(self):
         runtime = self.runtime
         runtime.session_id = 7
+        runtime.tray_recovery.session_id = 7
         runtime.tray_recovery.state = "unavailable"
         runtime.tray_recovery.exhausted = True
         runtime._tray_stop_after = 100
         with (patch("ogk_agent.runtime.time.monotonic", return_value=99) as clock,
+              patch("ogk_agent.runtime.active_child_session", return_value=7),
               patch.object(runtime, "_restore_dns", side_effect=[False, True]) as restore):
             runtime._stop_for_invisible_tray()
             restore.assert_not_called()
@@ -529,6 +562,46 @@ class RuntimeRecoveryTests(TestCase):
         self.assertTrue(runtime.dns_shutdown_restored)
         self.assertTrue(runtime.stopped.is_set())
         restore.assert_called_with(preserve_ownership=True, verify_unmanaged_loopback=True)
+
+    def test_new_logon_has_its_own_tray_grace(self):
+        from ogk_agent.runtime import TRAY_STARTUP_GRACE_SECONDS
+        runtime = self.runtime
+        runtime.session_id = 7
+        runtime._tray_stop_after = 0
+        with (patch("ogk_agent.runtime.active_child_session", return_value=8),
+              patch("ogk_agent.runtime.time.monotonic", return_value=1000) as clock,
+              patch("ogk_agent.tray_recovery.launch_child_tray"),
+              patch.object(runtime.session_worker, "ensure"),
+              patch.object(runtime, "_restore_dns") as restore):
+            runtime._refresh_child_session()
+            clock.return_value += 45
+            runtime.tray_recovery.exhausted = True
+            runtime._refresh_child_session()
+            runtime._stop_for_invisible_tray()
+            self.assertEqual(runtime._tray_stop_after, 1000 + TRAY_STARTUP_GRACE_SECONDS)
+            self.assertFalse(runtime.management_allowed())
+            self.assertFalse(runtime.stopped.is_set())
+            restore.assert_not_called()
+
+    def test_tray_reappearing_during_dns_restore_keeps_service_alive(self):
+        runtime = self.runtime
+        runtime.session_id = runtime.tray_recovery.session_id = 7
+        runtime.tray_recovery.state = "unavailable"
+        runtime.tray_recovery.exhausted = True
+        runtime._tray_stop_after = 0
+        def restore(**kwargs):
+            runtime.tray_visibility = Mock()
+            runtime.tray_visibility.alive.return_value = True
+            runtime.tray_visibility.consume.return_value = True
+            return True
+        with (patch("ogk_agent.runtime.active_child_session", return_value=7),
+              patch.object(runtime, "_restore_dns", side_effect=restore) as restoring):
+            runtime._stop_for_invisible_tray()
+        restoring.assert_called_once()
+        self.assertEqual(runtime.tray_recovery.state, "visible")
+        self.assertFalse(runtime.stopped.is_set())
+        self.assertFalse(runtime.dns_shutdown_restored)
+        self.assertTrue(runtime._dns_wake.is_set())
 
     def test_missing_tray_before_child_logon_never_stops_service(self):
         runtime = self.runtime

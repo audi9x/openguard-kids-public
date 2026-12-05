@@ -33,7 +33,9 @@ export interface Family {
   parent: { id: string; name: string; email: string };
   children: ChildRecord[]; devices: DeviceRecord[]; policies: PolicyRecord[];
   requests: RequestRecord[]; commands: CommandRecord[];
+  display_names_editable?: boolean;
 }
+export interface DisplayNames { parent_name: string; child_name: string; device_name: string }
 export interface ActivityEvent {
   ts: string; device_id: string; child_id: string; type: string;
   subject: string; duration_sec: number; policy_id: string | null;

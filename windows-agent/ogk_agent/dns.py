@@ -21,6 +21,14 @@ CLOUDFLARE_PEERS = {"1.1.1.1": "2606:4700:4700::1111", "2606:4700:4700::1111": "
 log = logging.getLogger("openguard")
 
 
+def is_ip_literal(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return True
+
+
 def read_exact(stream, size: int) -> bytes:
     data = bytearray()
     while len(data) < size:
@@ -45,7 +53,7 @@ class Resolver:
         self.now = now
         self.timeout = timeout
         self.failures = 0
-        self.infrastructure_domains = frozenset(hostname(value) for value in infrastructure_domains)
+        self.infrastructure_domains = frozenset(hostname(value) for value in infrastructure_domains if not is_ip_literal(value))
 
     def forward(self, query: DNSRecord, tcp: bool = False) -> DNSRecord:
         # Keep a healthy original resolver sticky without making a public
@@ -305,8 +313,11 @@ class DNSProxy:
 
     def probe_upstream(self, host: str) -> None:
         """Check that the upstream returns a usable address from this host."""
+        # HTTPS to an IP literal needs no DNS. Probe a public name to verify
+        # normal DNS service independently of the pinned Agent endpoint.
+        lookup = "example.com" if is_ip_literal(host) else host
         try:
-            reply = self.resolver.forward(DNSRecord.question(host, "A"))
+            reply = self.resolver.forward(DNSRecord.question(lookup, "A"))
             if reply.header.rcode != RCODE.NOERROR or not any(record.rtype == QTYPE.A for record in reply.rr):
                 raise RuntimeError("The DNS upstream did not return a usable address.")
         except DNSError as error:

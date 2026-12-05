@@ -10,12 +10,13 @@ import { useFamilyConnection } from '../live/FamilyProvider';
 import LiveProfile from '../live/LiveProfile';
 import './settings-pages.css';
 
-type UpdateProfile = <Key extends keyof ProfileInput>(key: Key, value: ProfileInput[Key]) => void;
-function ParentFields({ draft, update }: { draft: ProfileInput; update: UpdateProfile }) {
+type ProfileDraft = Omit<ProfileInput, 'age'> & { age: string };
+type UpdateProfile = <Key extends keyof ProfileDraft>(key: Key, value: ProfileDraft[Key]) => void;
+function ParentFields({ draft, update }: { draft: ProfileDraft; update: UpdateProfile }) {
   return <div className="settings-profile-fields"><LiquidTextField label="Tên phụ huynh" autoComplete="name" required minLength={2} maxLength={50} value={draft.parentName} onChange={event => update('parentName', event.currentTarget.value)} /><LiquidTextField label="Email" type="email" autoComplete="email" required maxLength={100} value={draft.email} onChange={event => update('email', event.currentTarget.value)} /></div>;
 }
-function ChildFields({ draft, update }: { draft: ProfileInput; update: UpdateProfile }) {
-  return <div className="settings-profile-fields"><LiquidTextField label="Tên của con" required minLength={2} maxLength={30} value={draft.childName} onChange={event => update('childName', event.currentTarget.value)} /><LiquidTextField label="Độ tuổi" type="number" min={3} max={18} step={1} required value={draft.age} onChange={event => update('age', Number(event.currentTarget.value))} /><LiquidTextField label="Thiết bị liên kết" required minLength={2} maxLength={40} value={draft.deviceName} onChange={event => update('deviceName', event.currentTarget.value)} /></div>;
+function ChildFields({ draft, update }: { draft: ProfileDraft; update: UpdateProfile }) {
+  return <div className="settings-profile-fields"><LiquidTextField label="Tên của con" required minLength={2} maxLength={30} value={draft.childName} onChange={event => update('childName', event.currentTarget.value)} /><LiquidTextField label="Độ tuổi" type="number" min={3} max={18} step={1} required value={draft.age} onChange={event => update('age', event.currentTarget.value)} /><LiquidTextField label="Thiết bị liên kết" required minLength={2} maxLength={40} value={draft.deviceName} onChange={event => update('deviceName', event.currentTarget.value)} /></div>;
 }
 
 export default function Profile() {
@@ -27,8 +28,8 @@ function DemoProfile() {
   const { state, actions } = useDemo();
   const compact = useCompact();
   const feedback = useFeedback();
-  const source = useMemo<ProfileInput>(() => ({ parentName: state.parent.name, email: state.parent.email, childName: state.child.name, age: state.child.age, deviceName: state.device.name, notificationsEnabled: state.parent.notificationsEnabled }), [state.parent.name, state.parent.email, state.parent.notificationsEnabled, state.child.name, state.child.age, state.device.name]);
-  const [draft, setDraft] = useState<ProfileInput>(source);
+  const source = useMemo<ProfileDraft>(() => ({ parentName: state.parent.name, email: state.parent.email, childName: state.child.name, age: String(state.child.age), deviceName: state.device.name, notificationsEnabled: state.parent.notificationsEnabled }), [state.parent.name, state.parent.email, state.parent.notificationsEnabled, state.child.name, state.child.age, state.device.name]);
+  const [draft, setDraft] = useState<ProfileDraft>(source);
   const [section, setSection] = useState('parent');
   const [error, setError] = useState('');
   const [resetOpen, setResetOpen] = useState(false);
@@ -41,9 +42,10 @@ function DemoProfile() {
   function save(event: FormEvent) {
     event.preventDefault();
     if (draft.parentName.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) { setSection('parent'); setError('Tên phụ huynh cần ít nhất 2 ký tự và email phải hợp lệ.'); return; }
-    if (draft.childName.trim().length < 2 || draft.deviceName.trim().length < 2 || draft.deviceName.trim().length > 40 || !Number.isInteger(draft.age) || draft.age < 3 || draft.age > 18) { setSection('child'); setError('Nhập tên và thiết bị từ 2 ký tự; độ tuổi của con từ 3 đến 18.'); return; }
+    const age = Number(draft.age);
+    if (draft.childName.trim().length < 2 || draft.deviceName.trim().length < 2 || draft.deviceName.trim().length > 40 || !Number.isInteger(age) || age < 3 || age > 18) { setSection('child'); setError('Nhập tên và thiết bị từ 2 ký tự; độ tuổi của con từ 3 đến 18.'); return; }
     try {
-      actions.saveProfile({ ...draft, parentName: draft.parentName.trim(), childName: draft.childName.trim(), deviceName: draft.deviceName.trim(), email: draft.email.trim() });
+      actions.saveProfile({ ...draft, age, parentName: draft.parentName.trim(), childName: draft.childName.trim(), deviceName: draft.deviceName.trim(), email: draft.email.trim() });
       setError('');
       feedback('Đã lưu hồ sơ gia đình', 'Thông tin được cập nhật trên giao diện phụ huynh và trẻ.');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Chưa thể lưu hồ sơ. Vui lòng thử lại.'); }

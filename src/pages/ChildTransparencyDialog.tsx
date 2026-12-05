@@ -1,47 +1,39 @@
 import { activityIdentity, dnsDomainCount, rankDnsDomains, reportApplications } from '../lib/activity';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { LiquidDialog, LiquidSegmented } from '@liquefy-ui/react';
-import { AppWindow, BookOpenCheck, Globe2, History } from 'lucide-react';
+import { AppWindow, BookOpenCheck, Clock3, Globe2, History } from 'lucide-react';
 import { AppMark, Button, EmptyState, Pager } from '../components/ui';
 import { fullDate, minutes, shortTime, usageDuration } from '../lib/format';
 import { isExemptHostname } from '../state/store';
 import { useChildData as useDemo } from '../child/ChildData';
-import type { WebCategory } from '../state/types';
+import { allowedPeriods, categoryNames as categories, describeHistory, weekDays as days, type HistoryEntry } from '../child/policyHistory';
 
-const categories: Record<WebCategory, string> = {
-  education: 'Giáo dục',
-  entertainment: 'Giải trí',
-  social: 'Mạng xã hội',
-  games: 'Trò chơi',
-  'age-restricted': 'Không phù hợp lứa tuổi',
-  unclassified: 'Chưa phân loại',
+const historyGroups = {
+  time: { title: 'Thời gian sử dụng', Icon: Clock3 }, web: { title: 'Quy tắc website', Icon: Globe2 },
+  app: { title: 'Quy tắc ứng dụng', Icon: AppWindow }, policy: { title: 'Nhật ký gia đình', Icon: History },
 };
-const days = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
 
-function slotTime(slot: number) {
-  return `${Math.floor(slot / 2).toString().padStart(2, '0')}:${slot % 2 ? '30' : '00'}`;
-}
-
-function allowedPeriods(slots: boolean[]) {
-  const periods: string[] = [];
-  let start = -1;
-  for (let slot = 0; slot <= slots.length; slot += 1) {
-    if (slots[slot] && start === -1) start = slot;
-    if (!slots[slot] && start !== -1) {
-      periods.push(`${slotTime(start)}–${slotTime(slot)}`);
-      start = -1;
-    }
-  }
-  return periods.length ? periods.join(', ') : 'Chưa có giờ được phép';
+function HistoryItem({ entry }: { entry: HistoryEntry }) {
+  const { group, actor, lines } = describeHistory(entry);
+  const { title, Icon } = historyGroups[group];
+  return <li>
+    <h4><Icon size={15} aria-hidden="true" />{title}</h4>
+    {lines.map((line, index) => <p key={index}>{line}</p>)}
+    <small>{actor && <span>{actor} · </span>}{Number.isFinite(Date.parse(entry.at))
+      ? <time dateTime={entry.at}>{shortTime(entry.at)} · {fullDate(entry.at)}</time>
+      : 'Chưa rõ thời điểm'}</small>
+  </li>;
 }
 
 export default function ChildTransparencyDialog({ onClose }: { onClose: () => void }) {
-  const { state, agent, report } = useDemo();
+  const { state, agent, report, reportUnavailable } = useDemo();
+  const parentLabel = state.parent.name.startsWith('Phụ huynh ') ? state.parent.name : 'Phụ huynh ' + state.parent.name;
   const [section, setSection] = useState('today');
   const [page, setPage] = useState(1);
   const pageSize = 3;
   const currentPage = Math.min(page, Math.max(1, Math.ceil(state.audit.length / pageSize)));
-  const audit = state.audit.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const ordered = useMemo(() => [...state.audit].sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0)), [state.audit]);
+  const audit = ordered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const apps = agent ? report ? reportApplications(report, state).slice(0, 10) : []
     : [...state.apps].filter(app => app.usedMinutes > 0).sort((first, second) => second.usedMinutes - first.usedMinutes).slice(0, 10)
       .map(app => ({ ...app, icon: app.processName || app.id }));
@@ -75,6 +67,7 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
         {section === 'today' && <>
           <section className="child-transparency-section">
             <h3>Hôm nay em đã dùng gì</h3>
+            {reportUnavailable && <p role="alert">Chưa cập nhật được báo cáo. Con có thể thử lại sau.</p>}
             <p>Con đã dùng máy tính {minutes(state.device.usedMinutes)}.</p>
             <h4><AppWindow size={15} />Ứng dụng dùng nhiều nhất</h4>
             {apps.length ? <ul className="child-usage-list" aria-label="Thời gian theo ứng dụng của con">
@@ -92,7 +85,7 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
         {section === 'rules' && <>
           <section className="child-transparency-section">
             <h3><BookOpenCheck size={17} />Quy tắc do bố mẹ đặt</h3>
-            <p>Phụ huynh {state.parent.name} đặt quy tắc cho con. Đây là phiên bản {state.policy.revision}.</p>
+            <p>{parentLabel} đặt quy tắc cho con. Đây là phiên bản {state.policy.revision}.</p>
             <dl className="child-rule-facts">
               <div><dt>Ngày thường</dt><dd>{minutes(state.policy.time.weekdayMinutes)}</dd></div>
               <div><dt>Cuối tuần</dt><dd>{minutes(state.policy.time.weekendMinutes)}</dd></div>
@@ -107,14 +100,14 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
           <section className="child-transparency-section">
             <h4>Vì sao ứng dụng bị chặn?</h4>
             {deniedApps.length ? <ul className="child-rule-list">
-              {deniedApps.map(app => <li key={app.id}><strong>{app.name}</strong><p>Phụ huynh {state.parent.name} đã chọn chặn ứng dụng này. Con có thể gửi yêu cầu nếu cần sử dụng.</p></li>)}
+              {deniedApps.map(app => <li key={app.id}><strong>{app.name}</strong><p>{parentLabel} đã chọn chặn ứng dụng này. Con có thể gửi yêu cầu nếu cần sử dụng.</p></li>)}
             </ul> : <p>Bố mẹ chưa chặn ứng dụng nào trong danh sách.</p>}
           </section>
           <section className="child-transparency-section">
             <h4>Vì sao website bị chặn?</h4>
             <p>{state.webFilter.enabled ? 'Bố mẹ đang bật bộ lọc website.' : 'Bố mẹ đang tạm dừng bộ lọc website.'} {state.policy.web.includeSubdomains ? 'Quy tắc tên miền áp dụng cả tên miền con.' : 'Quy tắc chỉ áp dụng cho tên miền đã chọn.'}</p>
             {blockedDomains.length ? <ul className="child-rule-list">
-              {blockedDomains.map(rule => <li key={rule.id}><strong>{rule.hostname}</strong><p>Phụ huynh {state.parent.name} đã thêm vào danh sách giới hạn.{!state.webFilter.enabled && ' Quy tắc hiện tạm dừng.'}</p></li>)}
+              {blockedDomains.map(rule => <li key={rule.id}><strong>{rule.hostname}</strong><p>{parentLabel} đã thêm vào danh sách giới hạn.{!state.webFilter.enabled && ' Quy tắc hiện tạm dừng.'}</p></li>)}
             </ul> : <p>Danh sách tên miền đang chặn còn trống.</p>}
             {state.policy.web.approvedDomains.length > 0 && <p>Những địa chỉ bố mẹ đã đồng ý riêng gồm {state.policy.web.approvedDomains.join(', ')}. Ngoại lệ được ưu tiên hơn quy tắc chặn tên miền và nhóm website.{state.policy.web.includeSubdomains ? ' Nếu bố mẹ duyệt tên miền gốc, địa chỉ www tương ứng cũng được phép.' : ' Ngoại lệ áp dụng cho đúng địa chỉ được duyệt.'}</p>}
             <p>Nhóm đang giới hạn theo cấu hình của bố mẹ{state.policy.web.blockedCategories.length ? ` gồm ${state.policy.web.blockedCategories.map(category => categories[category]).join(', ')}.` : ' hiện chưa có.'}</p>
@@ -127,11 +120,7 @@ export default function ChildTransparencyDialog({ onClose }: { onClose: () => vo
         {section === 'history' && <section className="child-transparency-section child-policy-history">
           <h3><History size={17} />Lịch sử đổi quy tắc</h3>
           {audit.length ? <ol className="child-audit-list">
-            {audit.map(entry => <li key={entry.id}>
-              <strong>{entry.summary}</strong>
-              <p>{entry.actor} · <time dateTime={entry.at}>{shortTime(entry.at)} · {fullDate(entry.at)}</time> · phiên bản {entry.revision}</p>
-              <dl><div><dt>Trước</dt><dd>{entry.before || 'Chưa có'}</dd></div><div><dt>Sau</dt><dd>{entry.after || 'Chưa có'}</dd></div></dl>
-            </li>)}
+            {audit.map(entry => <HistoryItem key={entry.id} entry={entry} />)}
           </ol> : <EmptyState icon={<History />} title="Chưa có thay đổi quy tắc" description="Khi bố mẹ đổi quy tắc, con sẽ xem được ai thay đổi và nội dung trước, sau tại đây." />}
           <Pager page={currentPage} total={state.audit.length} pageSize={pageSize} onChange={setPage} />
         </section>}

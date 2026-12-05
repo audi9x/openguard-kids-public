@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timezone
 
 ASSET_MANIFEST = "frontend-asset-manifest.json"
@@ -130,23 +131,36 @@ def main():
     parser.add_argument("--skip-freeze", action="store_true", help="Repackage already-frozen unchanged Python binaries after a frontend-only build")
     parser.add_argument("--compiler", type=Path)
     parser.add_argument("--candidate", action="store_true", help="Write a local verification build outside the existing release folder")
+    parser.add_argument("--public-config", type=Path, help="Package a separate public configuration and bundled CA in a Local candidate")
     args = parser.parse_args()
+    if args.public_config and not args.candidate:
+        parser.error("--public-config requires --candidate")
     root = Path(__file__).resolve().parent.parent
     if sys.platform != "win32" or sys.maxsize <= 2**32:
         raise SystemExit("Build requires Windows x64 and a 64-bit Python interpreter.")
     sys.path.insert(0, str(root))
-    from ogk_agent.config import public_release
-    release = public_release()
+    from ogk_agent.config import RELEASE_CA, public_release
+    public_config = args.public_config or root / "release" / "public-config.json"
+    if public_config.is_symlink() or public_config.is_junction():
+        raise SystemExit("Public release configuration must be an ordinary file.")
+    release = public_release(public_config)
+    ca = Path(release["ca_file"]) if "ca_file" in release else None
+    if args.public_config and not ca:
+        raise SystemExit("A Local distribution requires its bundled public CA.")
+    config_digest = digest(public_config)
+    ca_digest = digest(ca) if ca else None
     version = release["version"]
     preserved_releases = previous_releases(root, version)
     validate_versions(root, version)
     compiler = args.compiler or root / ".tools" / "InnoSetup" / "ISCC.exe"
     if not compiler.is_file():
         raise SystemExit("Inno Setup compiler is missing. Install the official compiler and pass --compiler.")
-    build = root / ".build"
+    build = root / ".build" / "local-lan" if args.public_config else root / ".build"
     frozen = build / "frozen" / "OpenGuardKids"
     frontend = root.parent / "dist"
-    build.mkdir(exist_ok=True)
+    if (root / ".build").is_symlink() or (root / ".build").is_junction():
+        raise SystemExit("Build output must stay within the workspace.")
+    build.mkdir(parents=True, exist_ok=True)
     if build.is_symlink() or getattr(build, "is_junction", lambda: False)():
         raise SystemExit("Build output must be an ordinary directory in the workspace.")
     output = root / "dist" / version
@@ -200,7 +214,10 @@ def main():
     if not verify_frontend(frozen / "frontend", asset_manifest):
         raise SystemExit("Staged frontend differs from the fresh React build.")
     (frozen / ASSET_MANIFEST).write_text(json.dumps(asset_manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-    for source in (root / "release" / "public-config.json", root / "packaging" / "openguard.ico", root / "packaging" / "install-information.txt", root / "packaging" / "THIRD-PARTY-NOTICES.md"):
+    shutil.copy2(public_config, frozen / "public-config.json")
+    if ca:
+        shutil.copy2(ca, frozen / RELEASE_CA)
+    for source in (root / "packaging" / "openguard.ico", root / "packaging" / "install-information.txt", root / "packaging" / "THIRD-PARTY-NOTICES.md"):
         shutil.copy2(source, frozen / source.name)
 
     # Real frozen-process smoke tests, with no Service registration or network writes.
@@ -230,12 +247,23 @@ def main():
         raise SystemExit("GUI frontend/public config smoke failed.")
     outputs.append({"component": "gui", "passed": True, "evidence": gui})
     inno_source = digest(root / "packaging" / "OpenGuardKids.iss")
-    options = ["/O" + str(output)] if args.candidate else []
-    subprocess.run([str(compiler), "--quiet-progress", *options, str(root / "packaging" / "OpenGuardKids.iss")], cwd=root / "packaging", check=True, env=environment)
+    # Inno's resource writer can fail on the workspace volume (Win32 error 110).
+    # Complete compilation in a fresh temporary directory before copying the EXE.
+    with tempfile.TemporaryDirectory(prefix="ogk-inno-") as staging:
+        subprocess.run([str(compiler.resolve()), "--quiet-progress", "/O" + staging,
+                        "/DPayloadDirectory=" + str(frozen),
+                        str(root / "packaging" / "OpenGuardKids.iss")],
+                       cwd=root / "packaging", check=True, env=environment)
+        output.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(staging) / "OpenGuardKids-Setup.exe", output / "OpenGuardKids-Setup.exe")
     if agent_inputs(root) != frozen_source or frontend_inputs(root.parent) != frontend_source or digest(root / "packaging" / "OpenGuardKids.iss") != inno_source or not verify_frontend(frozen / "frontend", asset_manifest):
         raise SystemExit("Build inputs changed during compilation. Artifact is not verified; freeze source and rebuild.")
     if previous_releases(root, version) != preserved_releases:
         raise SystemExit("A previous release directory changed during build. Artifact is not verified.")
+    if digest(frozen / "public-config.json") != config_digest or digest(public_config) != config_digest:
+        raise SystemExit("Public release configuration changed during the build.")
+    if (frozen / RELEASE_CA).exists() != bool(ca) or (ca and (digest(frozen / RELEASE_CA) != ca_digest or digest(ca) != ca_digest)):
+        raise SystemExit("Packaged public CA does not match the reviewed build inputs.")
     target = output / "OpenGuardKids-Setup.exe"
     setup_info = win32api.GetFileVersionInfo(str(target), "\\")
     setup_version = ".".join(str(item) for value in (setup_info["FileVersionMS"], setup_info["FileVersionLS"]) for item in (value >> 16, value & 0xffff))
@@ -252,7 +280,8 @@ def main():
         "frozen_executables": executables,
         "browser_payload_excluded": True,
         "installer_file_version": setup_version,
-        "public_config_sha256": digest(frozen / "public-config.json"),
+        "public_config_sha256": config_digest,
+        **({"public_ca_sha256": ca_digest} if ca else {}),
         "previous_releases_preserved": {key: fingerprint(value) for key, value in preserved_releases.items()},
     }
     shutil.copy2(frozen / ASSET_MANIFEST, target.parent / ASSET_MANIFEST)

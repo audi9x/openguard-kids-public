@@ -247,6 +247,24 @@ class LifecycleTests(TestCase):
             self.assertIn("Theo quy tắc website", notice["message"])
             self.assertIn("Người đặt quy tắc", notice["message"])
 
+    def test_uncategorized_refusal_reaches_child_status_with_reason_and_actor(self):
+        self.runtime._install_policy(fixtures.signed_policy(2, web={
+            "blockedCategories": ["unclassified"],
+            "classification": [{"hostname": "school.example.org", "category": "education"}],
+        }))
+        resolver = Resolver(self.runtime.dns_policy, ("127.0.0.1", 1), self.runtime.dns_query)
+        with ExitStack() as stack:
+            self.scope(stack)
+            stack.enter_context(self.assertLogs("openguard", level="WARNING"))
+            for tcp in (False, True):
+                reply = DNSRecord.parse(resolver.resolve(DNSRecord.question("www.example.net").pack(), tcp=tcp))
+                self.assertEqual(reply.header.rcode, RCODE.REFUSED)
+            entries = self.runtime.ipc({"op": "status"})["notice_history"]
+            notices = [entry for entry in entries if entry.get("blocked_domain") == "example.net"]
+            self.assertEqual(len(notices), 1)
+            self.assertIn("Website chưa được phân loại", notices[0]["message"])
+            self.assertIn("Phụ huynh kiểm thử", notices[0]["message"])
+
     def test_service_recovers_when_windows_needs_time_to_accept_adapter_dns(self):
         proxy = Mock(probe_system_path=Mock(side_effect=[False, True]))
         with (patch.object(self.runtime.stopped, "wait", return_value=False),

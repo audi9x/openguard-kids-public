@@ -3,8 +3,8 @@
   "status": "tested",
   "windows": "Windows 10/11 x64",
   "code_signing": "unsigned",
-  "url": "https://ihwddyjjivdeaztlhpvx.supabase.co/storage/v1/object/public/agent-releases/0.1.8/3d012119a489/OpenGuardKids-Setup.exe?download=OpenGuardKids-Setup.exe",
-  "sha256": "3d012119a489282eed234d33c97448bc61460f4e8fa72613dc590c2329cccafd",
-  "bytes": 16883930,
-  "validation_note": "Bản 0.1.8 dành cho kiểm thử Windows thực tế. Gói cài có lọc DNS toàn Windows và không cần Chrome Extension. Build, kiểm tra nội dung bộ cài và 250 kiểm thử cô lập đã đạt. Chưa xác minh chặn website đầu cuối trên Windows."
+  "url": "https://mmt-ogk.vercel.app/downloads/0.1.8/73fd3b16e42e40d6/OpenGuardKids-Setup.exe",
+  "sha256": "73fd3b16e42e40d626778da8e1d977b3d4998b0de27534723eb18791f9b62618",
+  "bytes": 16971976,
+  "validation_note": "Đã kiểm thử biểu mẫu và Child UI trên trình duyệt, kiểm tra thành phần bên trong bộ cài và đối chiếu SHA-256. Chưa kiểm thử cài đặt bản này trên VMware."
 }
