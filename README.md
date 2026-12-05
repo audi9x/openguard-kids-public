@@ -2,7 +2,7 @@
 
 Đồ án môn **Mạng máy tính** tại **Trường Đại học Khoa học Tự nhiên, ĐHQG TP.HCM**. OpenGuard Kids giúp phụ huynh cùng trẻ quản lý việc sử dụng máy tính Windows. Phụ huynh đặt lịch và xem báo cáo trên web. Trẻ xem thời gian còn lại, biết lý do bị giới hạn và có thể gửi yêu cầu ngay từ máy của mình.
 
-**[Mở OpenGuard Kids](https://mmt-ogk.vercel.app)** · [Đặc tả chức năng](docs/requirements/MoTa_Doan_QLyViecSuDungPCCuaTre.docx) · [Hướng dẫn triển khai](docs/DEPLOYMENT.md)
+[Mã nguồn trên GitHub](https://github.com/audi9x/openguard-kids-public) · **[Mở OpenGuard Kids](https://mmt-ogk.vercel.app)** · [Đặc tả chức năng](docs/requirements/MoTa_Doan_QLyViecSuDungPCCuaTre.docx) · [Hướng dẫn triển khai](docs/DEPLOYMENT.md)
 
 Chọn **Xem bản demo** ở trang đăng nhập để khám phá giao diện bằng dữ liệu mẫu trong trình duyệt. Các ảnh bên dưới được chụp trong chế độ này.
 
